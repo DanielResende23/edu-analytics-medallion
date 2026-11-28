@@ -1,0 +1,87 @@
+/// Investimento, impressões, cliques e conversões reportadas pelo Google Ads por campanha e dia.
+table fct_midia_dia
+	lineageTag: 289349be-a07d-5cf5-b38f-c2f5b93ca191
+
+	column data
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 84564ffb-9920-5b17-908b-2c3cf28bb4d3
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column campanha
+		dataType: string
+		lineageTag: 839bd667-b0b8-5d8f-b281-234586fdb66b
+		summarizeBy: none
+		sourceColumn: campanha
+
+		annotation SummarizationSetBy = Automatic
+
+	column curso_id
+		dataType: string
+		isHidden
+		lineageTag: d9b038f3-7ad7-5091-80f7-f94edac7e717
+		summarizeBy: none
+		sourceColumn: curso_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		isHidden
+		lineageTag: 8bba46cb-8e51-5500-9416-59c91ace73f4
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column custo
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a7f4220b-37c5-5dc6-8a83-be4a3fbf312c
+		summarizeBy: none
+		sourceColumn: custo
+
+		annotation SummarizationSetBy = Automatic
+
+	column impressoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 525957a3-e104-552f-809d-ea3831c16f7f
+		summarizeBy: none
+		sourceColumn: impressoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column cliques
+		dataType: int64
+		formatString: 0
+		lineageTag: 6a1f15ad-84e5-57d2-8266-3be938fface5
+		summarizeBy: none
+		sourceColumn: cliques
+
+		annotation SummarizationSetBy = Automatic
+
+	column conversoes_plataforma
+		dataType: int64
+		formatString: 0
+		lineageTag: c3409e02-3667-53d4-bf97-7294f8105969
+		summarizeBy: none
+		sourceColumn: conversoes_plataforma
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_midia_dia = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "fct_midia_dia.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

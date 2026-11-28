@@ -1,0 +1,67 @@
+relationship d360d02f-0850-524d-8298-8abe950458ed
+	fromColumn: fct_matriculas.data_matricula
+	toColumn: dim_calendario.data
+
+relationship 94563e94-ed54-5757-a867-352884edf1d1
+	fromColumn: fct_matriculas.curso_id
+	toColumn: dim_curso.curso_id
+
+relationship 6f470458-840b-5af5-8186-aacf3761d130
+	fromColumn: fct_matriculas.canal
+	toColumn: dim_canal.canal
+
+relationship f386f943-cb40-5105-960c-fcfd79b6b811
+	fromColumn: fct_leads.data_entrada
+	toColumn: dim_calendario.data
+
+relationship 35cfb291-ef87-5e31-a981-23b7b4ffe650
+	fromColumn: fct_leads.curso_id
+	toColumn: dim_curso.curso_id
+
+relationship ceed3438-6da1-5e24-85be-d5d449d6ea45
+	fromColumn: fct_leads.canal
+	toColumn: dim_canal.canal
+
+relationship 5c78c670-a3c1-5ae0-a028-4af9fb8d1953
+	fromColumn: fct_mensalidades.data_vencimento
+	toColumn: dim_calendario.data
+
+relationship bb030483-c837-5631-9f35-ece35139bc0f
+	fromColumn: fct_mensalidades.curso_id
+	toColumn: dim_curso.curso_id
+
+relationship 27629fbe-21c1-55ed-8838-58f634ad667b
+	fromColumn: fct_permanencia_mensal.curso_id
+	toColumn: dim_curso.curso_id
+
+relationship 189b12fd-19fc-5f08-8dc7-95ba892e12ce
+	fromColumn: fct_permanencia_mensal.canal
+	toColumn: dim_canal.canal
+
+relationship 9c428919-e47f-5654-a3e8-46e45c15eb74
+	fromColumn: fct_ga4_sessoes_dia.data
+	toColumn: dim_calendario.data
+
+relationship ab985d9c-fcff-5ee4-8086-81c2cd7ccf26
+	fromColumn: fct_ga4_sessoes_dia.canal
+	toColumn: dim_canal.canal
+
+relationship 47deff5d-5b6c-586d-be98-568fa3eb5f46
+	fromColumn: fct_ga4_usuarios_dia.data
+	toColumn: dim_calendario.data
+
+relationship 3421e6ec-f1f8-533e-948a-2bef789ba56e
+	fromColumn: fct_midia_dia.data
+	toColumn: dim_calendario.data
+
+relationship 1d81d611-3595-523d-931e-eac603183b99
+	fromColumn: fct_midia_dia.curso_id
+	toColumn: dim_curso.curso_id
+
+relationship 07cc5198-4788-561c-9308-07be4cc9f794
+	fromColumn: fct_midia_dia.canal
+	toColumn: dim_canal.canal
+
+relationship eb2ed408-9233-52e6-98f6-405ef6860795
+	fromColumn: fct_metas.mes
+	toColumn: dim_calendario.data

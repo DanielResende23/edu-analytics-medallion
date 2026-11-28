@@ -1,0 +1,251 @@
+/// Uma linha por curso + matrícula + status. Concentra as regras de negócio: venda líquida, evasão, canal de origem, safra, cupom e os sinais de risco (atraso da 1ª parcela e engajamento no AVA).
+table fct_matriculas
+	lineageTag: 15a63216-a555-521b-aac9-65abf22904b8
+
+	column matricula_id
+		dataType: string
+		isHidden
+		lineageTag: 91701814-99e3-560c-b202-08752ed8c839
+		summarizeBy: none
+		sourceColumn: matricula_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column candidato_id
+		dataType: string
+		isHidden
+		lineageTag: d384510d-0d58-578c-bae6-d65eb58e9468
+		summarizeBy: none
+		sourceColumn: candidato_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column curso_id
+		dataType: string
+		isHidden
+		lineageTag: 840919b1-63d4-5a0a-abf1-6889ee6a2421
+		summarizeBy: none
+		sourceColumn: curso_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_matricula
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 371e13b2-a36c-58a8-ae32-03d2d618aa1a
+		summarizeBy: none
+		sourceColumn: data_matricula
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Período letivo da matrícula. Agrupa os alunos que entraram juntos.
+	column safra
+		dataType: string
+		lineageTag: 8fe5c309-d092-52a2-be4d-f4565c7c5890
+		summarizeBy: none
+		sourceColumn: safra
+
+		annotation SummarizationSetBy = Automatic
+
+	column cod_status
+		dataType: string
+		lineageTag: 2d8d7837-a5c7-5b8c-b61d-c95e07894360
+		summarizeBy: none
+		sourceColumn: cod_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 32688a82-35c2-518f-9c86-92f77429c178
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_status
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: bbd80eb5-0500-5ac9-a15f-b5832b697dce
+		summarizeBy: none
+		sourceColumn: data_status
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column forma_pagamento
+		dataType: string
+		lineageTag: d7a40208-2a64-5bfa-9bfd-5413a1257e24
+		summarizeBy: none
+		sourceColumn: forma_pagamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		isHidden
+		lineageTag: 48bb713c-66c9-5a05-a9ff-d33620cb385f
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_id
+		dataType: string
+		isHidden
+		lineageTag: 1aed466a-0e9d-5190-9f27-371fcef983f5
+		summarizeBy: none
+		sourceColumn: lead_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column oportunidade_id
+		dataType: string
+		isHidden
+		lineageTag: 99950175-383b-5001-99d1-73a32f061ba5
+		summarizeBy: none
+		sourceColumn: oportunidade_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cupom
+		dataType: string
+		lineageTag: 9788c79f-575d-5131-a059-167326b7c093
+		summarizeBy: none
+		sourceColumn: cupom
+
+		annotation SummarizationSetBy = Automatic
+
+	column qtd_cupons_do_candidato
+		dataType: int64
+		formatString: 0
+		lineageTag: 4da031e9-2e90-57d8-b109-4a324955e75f
+		summarizeBy: none
+		sourceColumn: qtd_cupons_do_candidato
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_mensalidade
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4b209315-eacb-5fbf-84a4-be629308d050
+		summarizeBy: none
+		sourceColumn: valor_mensalidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column mensalidade_tabela
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 23047d10-11ee-5a07-87cd-109035b03bfd
+		summarizeBy: none
+		sourceColumn: mensalidade_tabela
+
+		annotation SummarizationSetBy = Automatic
+
+	column desconto_mensal
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f7d038c4-3e49-5fce-b107-1c487119d5a6
+		summarizeBy: none
+		sourceColumn: desconto_mensal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Matrícula que conta como venda; exclui devoluções (desistência em até 7 dias) e valor zero.
+	column fl_venda_liquida
+		dataType: boolean
+		lineageTag: 1a02e6b0-2323-5e28-8d89-28f6caf79823
+		summarizeBy: none
+		sourceColumn: fl_venda_liquida
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Cancelamento ou trancamento sem retorno até a data de corte.
+	column fl_evasao
+		dataType: boolean
+		lineageTag: b23a2231-4a1d-51e5-92db-fe8b48c08be3
+		summarizeBy: none
+		sourceColumn: fl_evasao
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_evasao
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 6dddf2be-5c0d-5bc6-afc9-92c5d444d27f
+		summarizeBy: none
+		sourceColumn: data_evasao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column meses_ate_evasao
+		dataType: int64
+		formatString: 0
+		lineageTag: a270ff1a-0a8a-594a-97bc-6115f6bc639c
+		summarizeBy: none
+		sourceColumn: meses_ate_evasao
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_atraso_1a_parcela
+		dataType: int64
+		formatString: 0
+		lineageTag: 69ea9cb9-ca78-52e5-b49b-04f9dd41feff
+		summarizeBy: none
+		sourceColumn: dias_atraso_1a_parcela
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Primeira mensalidade paga com mais de 30 dias de atraso, ou ainda em aberto 30 dias depois do vencimento.
+	column fl_atraso_1a_parcela
+		dataType: boolean
+		lineageTag: ae08775e-139a-582b-9648-2ef505d86190
+		summarizeBy: none
+		sourceColumn: fl_atraso_1a_parcela
+
+		annotation SummarizationSetBy = Automatic
+
+	column minutos_ava_4_semanas
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 103b570e-6efb-5017-984e-54eb25c8ba6c
+		summarizeBy: none
+		sourceColumn: minutos_ava_4_semanas
+
+		annotation SummarizationSetBy = Automatic
+
+	column atividades_4_semanas
+		dataType: double
+		formatString: #,0.00
+		lineageTag: dea4a33a-5d4a-5ce0-bc5d-f2f879a1c2b9
+		summarizeBy: none
+		sourceColumn: atividades_4_semanas
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Menos de 60 minutos no ambiente virtual nas 4 primeiras semanas.
+	column fl_baixo_engajamento
+		dataType: boolean
+		lineageTag: 7aacab6d-e84d-5e3e-8c7b-4661106c871f
+		summarizeBy: none
+		sourceColumn: fl_baixo_engajamento
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_matriculas = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "fct_matriculas.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

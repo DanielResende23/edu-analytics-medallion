@@ -1,0 +1,81 @@
+﻿version: 2
+
+models:
+  - name: slv_crm_leads
+    description: Leads do CRM tipados, com canal padronizado pelo mapa de UTM e consolidação por e-mail.
+    columns:
+      - name: lead_id
+        data_tests: [unique, not_null]
+      - name: data_entrada
+        description: Data da última entrada do lead (reentrada quando houver). Única data usada no funil.
+        data_tests: [not_null]
+      - name: canal
+        data_tests:
+          - not_null
+          - relationships: {to: ref('map_canal_utm'), field: canal}  # a Silver não depende da Gold
+      - name: curso_id
+        data_tests:
+          - relationships: {to: ref('slv_erp_cursos'), field: curso_id}
+
+  - name: slv_crm_opportunities
+    columns:
+      - name: oportunidade_id
+        data_tests: [unique, not_null]
+      - name: lead_id
+        data_tests:
+          - relationships: {to: ref('slv_crm_leads'), field: lead_id}
+      - name: etapa
+        data_tests:
+          - accepted_values: {values: ['Fechada ganha', 'Fechada perdida', 'Proposta enviada']}
+
+  - name: slv_erp_cursos
+    columns:
+      - name: curso_id
+        data_tests: [unique, not_null]
+
+  - name: slv_erp_candidatos
+    columns:
+      - name: candidato_id
+        data_tests: [unique, not_null]
+
+  - name: slv_erp_matriculas
+    description: Matrículas válidas do ERP. As reprovadas ficam em slv_quarentena_matriculas.
+    columns:
+      - name: matricula_id
+        data_tests: [unique, not_null]
+      - name: data_matricula
+        data_tests: [not_null]
+      - name: cod_status
+        data_tests:
+          - accepted_values: {values: ['A', 'T', 'C', 'F', 'D']}
+      - name: curso_id
+        data_tests:
+          - relationships: {to: ref('slv_erp_cursos'), field: curso_id}
+
+  - name: slv_quarentena_matriculas
+    description: Linhas do ERP reprovadas na validação, com o motivo. Alerta (warn) quando houver alguma.
+    data_tests:
+      - row_count_max:
+          max_rows: 0
+          config: {severity: warn}
+
+  - name: slv_erp_cupom_candidato
+    description: Um cupom por candidato, o registrado por último (ADR 0003).
+    columns:
+      - name: candidato_id
+        data_tests: [unique, not_null]
+
+  - name: slv_fin_mensalidades
+    columns:
+      - name: titulo_id
+        data_tests: [unique, not_null]
+      - name: valor
+        data_tests: [not_null]
+
+  - name: slv_ga4_events
+    description: Eventos do GA4 achatados, sem as cópias gravadas com event_date nulo.
+    columns:
+      - name: data_evento
+        data_tests: [not_null]
+      - name: sessao_id
+        data_tests: [not_null]

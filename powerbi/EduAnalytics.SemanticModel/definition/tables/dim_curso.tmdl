@@ -1,0 +1,64 @@
+/// Cursos de pós-graduação e extensão, com área, duração e mensalidade de tabela.
+table dim_curso
+	lineageTag: 20c6d7d8-68f8-52b6-a0e3-0ede0db87d66
+
+	column curso_id
+		dataType: string
+		lineageTag: 94e56921-4618-5911-a259-5514893185c8
+		summarizeBy: none
+		sourceColumn: curso_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_curso
+		dataType: string
+		lineageTag: f98c289b-b223-5bbe-b415-d90b7f4581f6
+		summarizeBy: none
+		sourceColumn: nome_curso
+
+		annotation SummarizationSetBy = Automatic
+
+	column area
+		dataType: string
+		lineageTag: fa07b11e-1b09-59e6-aaba-5eb802bb2700
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = Automatic
+
+	column nivel
+		dataType: string
+		lineageTag: 2509bcc2-44be-5fd7-ad9a-9dc8577c7d0e
+		summarizeBy: none
+		sourceColumn: nivel
+
+		annotation SummarizationSetBy = Automatic
+
+	column duracao_meses
+		dataType: int64
+		formatString: 0
+		lineageTag: 86285523-69e2-5780-9a08-013a3ca84f99
+		summarizeBy: none
+		sourceColumn: duracao_meses
+
+		annotation SummarizationSetBy = Automatic
+
+	column mensalidade_tabela
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 18222839-437a-5b3b-8424-1cd4702d24da
+		summarizeBy: none
+		sourceColumn: mensalidade_tabela
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_curso = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "dim_curso.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "3aaea0d281f751f68d43",
+  "position": {
+    "x": 24,
+    "y": 224,
+    "z": 2264,
+    "height": 472,
+    "width": 640,
+    "tabOrder": 2264
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_permanencia_mensal"
+                    }
+                  },
+                  "Property": "mes_desde_ingresso"
+                }
+              },
+              "queryRef": "fct_permanencia_mensal.mes_desde_ingresso",
+              "nativeQueryRef": "mes_desde_ingresso",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_permanencia_mensal"
+                    }
+                  },
+                  "Property": "safra"
+                }
+              },
+              "queryRef": "fct_permanencia_mensal.safra",
+              "nativeQueryRef": "safra"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Retenção"
+                }
+              },
+              "queryRef": "_Medidas.Retenção",
+              "nativeQueryRef": "Retenção"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Retenção por mês desde o ingresso, por safra'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

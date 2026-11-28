@@ -1,0 +1,104 @@
+/// Sessões do GA4 por dia, canal, dispositivo e região, com o funil do site (curso, lead, checkout, compra).
+table fct_ga4_sessoes_dia
+	lineageTag: 36cff3d2-cd7f-51f7-8ae4-391e43621b5f
+
+	column data
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 6f4fb30e-82ab-5c7d-9d42-b70fda45ffff
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column canal
+		dataType: string
+		isHidden
+		lineageTag: 1f07eeae-6065-5aaf-95ac-fbb85274d110
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column dispositivo
+		dataType: string
+		lineageTag: 3b93be49-2bae-5626-bf28-6bb14b6fc8ed
+		summarizeBy: none
+		sourceColumn: dispositivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao
+		dataType: string
+		lineageTag: 87d92491-107d-5929-8cfb-d7c1cf7bfb4a
+		summarizeBy: none
+		sourceColumn: regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 36d56cdb-1725-5801-acde-3ac8d664bf5f
+		summarizeBy: none
+		sourceColumn: sessoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessoes_engajadas
+		dataType: int64
+		formatString: 0
+		lineageTag: d33b5b57-4f3d-5c0c-a2a5-c5238a6a76d8
+		summarizeBy: none
+		sourceColumn: sessoes_engajadas
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessoes_viu_curso
+		dataType: int64
+		formatString: 0
+		lineageTag: b1a6f6c7-98ce-50d2-837a-be93b434288c
+		summarizeBy: none
+		sourceColumn: sessoes_viu_curso
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessoes_lead
+		dataType: int64
+		formatString: 0
+		lineageTag: f59bcd51-e2d1-5487-ba5f-ab00499b5448
+		summarizeBy: none
+		sourceColumn: sessoes_lead
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessoes_checkout
+		dataType: int64
+		formatString: 0
+		lineageTag: 65a6e3fd-6894-5f64-9497-bc68f300dcbc
+		summarizeBy: none
+		sourceColumn: sessoes_checkout
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessoes_compra
+		dataType: int64
+		formatString: 0
+		lineageTag: 75520c8b-5255-5339-a06e-37b92f919172
+		summarizeBy: none
+		sourceColumn: sessoes_compra
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_ga4_sessoes_dia = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "fct_ga4_sessoes_dia.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

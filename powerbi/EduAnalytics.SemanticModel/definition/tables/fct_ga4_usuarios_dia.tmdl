@@ -1,0 +1,35 @@
+/// Usuário (hash inteiro) por dia, para contagem distinta de usuários em qualquer período.
+table fct_ga4_usuarios_dia
+	lineageTag: 870b2307-3631-5f58-9907-69ae82c9aebc
+
+	column data
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 704d24cf-7ea6-503b-9b1a-cff92838ca03
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column usuario_hash
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 78c64160-1133-5fb5-befa-9eb9caea2f6b
+		summarizeBy: none
+		sourceColumn: usuario_hash
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_ga4_usuarios_dia = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "fct_ga4_usuarios_dia.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "45f8c20472615faeb6ae",
+  "position": {
+    "x": 24,
+    "y": 88,
+    "z": 904,
+    "height": 120,
+    "width": 1232,
+    "tabOrder": 904
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Matrículas"
+                }
+              },
+              "queryRef": "_Medidas.Matrículas",
+              "nativeQueryRef": "Matrículas"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "% Atingimento da Meta"
+                }
+              },
+              "queryRef": "_Medidas.% Atingimento da Meta",
+              "nativeQueryRef": "% Atingimento da Meta"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Var % Matrículas vs Ano Anterior"
+                }
+              },
+              "queryRef": "_Medidas.Var % Matrículas vs Ano Anterior",
+              "nativeQueryRef": "Var % Matrículas vs Ano Anterior"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Taxa de Evasão"
+                }
+              },
+              "queryRef": "_Medidas.Taxa de Evasão",
+              "nativeQueryRef": "Taxa de Evasão"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "% Inadimplência"
+                }
+              },
+              "queryRef": "_Medidas.% Inadimplência",
+              "nativeQueryRef": "% Inadimplência"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "CAC Google Ads"
+                }
+              },
+              "queryRef": "_Medidas.CAC Google Ads",
+              "nativeQueryRef": "CAC Google Ads"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

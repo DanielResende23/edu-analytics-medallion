@@ -1,0 +1,85 @@
+/// Snapshot de permanência por matrícula e mês desde o ingresso, base da curva de retenção por safra.
+table fct_permanencia_mensal
+	lineageTag: 9417c9e3-d620-585b-8c87-b7bb57e23d19
+
+	column matricula_id
+		dataType: string
+		isHidden
+		lineageTag: 99abf46e-c101-5385-b56d-42235549d4cf
+		summarizeBy: none
+		sourceColumn: matricula_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column curso_id
+		dataType: string
+		isHidden
+		lineageTag: 05c7f663-6dd7-54d5-b452-14dcd939012f
+		summarizeBy: none
+		sourceColumn: curso_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column safra
+		dataType: string
+		lineageTag: 70b0f098-0846-5502-8383-578c1f213108
+		summarizeBy: none
+		sourceColumn: safra
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		isHidden
+		lineageTag: bb61a245-691a-5e95-9d2b-a2cfbd80f9c7
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes_desde_ingresso
+		dataType: int64
+		formatString: 0
+		lineageTag: a918d705-7513-5040-815e-809466b1a43d
+		summarizeBy: none
+		sourceColumn: mes_desde_ingresso
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_referencia
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 128dee20-5f0a-5bcc-bf25-802bd1e57659
+		summarizeBy: none
+		sourceColumn: data_referencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fl_ativo
+		dataType: boolean
+		lineageTag: d0553e33-a9f1-5b98-962c-472be4edcd2a
+		summarizeBy: none
+		sourceColumn: fl_ativo
+
+		annotation SummarizationSetBy = Automatic
+
+	column fl_evadiu_no_mes
+		dataType: boolean
+		lineageTag: d73c79cc-d2b1-539c-a8d0-61dc29b003c4
+		summarizeBy: none
+		sourceColumn: fl_evadiu_no_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_permanencia_mensal = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "fct_permanencia_mensal.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

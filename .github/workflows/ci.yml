@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pipeline-duckdb:
+    name: Pipeline completo (DuckDB)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - name: Gerar landing zone fictícia
+        run: uv run python scripts/generate_landing_data.py
+      - name: Pipeline (mesmas etapas do DAG)
+        run: uv run python scripts/run_pipeline.py --batch-date 2026-10-31
+      - name: Testes Python
+        run: uv run pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbt-docs
+          path: dbt/target/static_index.html
+
+  bigquery-sql:
+    name: SQL compila para o BigQuery
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --group bigquery
+      - name: Credencial fictícia (só para o dbt compilar, sem conectar)
+        run: |
+          uv run python - <<'EOF'
+          import json
+          from cryptography.hazmat.primitives import serialization
+          from cryptography.hazmat.primitives.asymmetric import rsa
+          k = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+          pem = k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+          json.dump({"type": "service_account", "project_id": "ci", "private_key_id": "x", "private_key": pem,
+                     "client_email": "ci@ci.iam.gserviceaccount.com", "client_id": "1",
+                     "token_uri": "https://oauth2.googleapis.com/token"}, open("/tmp/sa.json", "w"))
+          EOF
+          mkdir -p /tmp/bq && cat > /tmp/bq/profiles.yml <<'EOF'
+          edu_analytics:
+            target: bigquery
+            outputs:
+              bigquery: {type: bigquery, method: service-account, keyfile: /tmp/sa.json, project: ci, dataset: edu, threads: 4}
+          EOF
+      - name: dbt compile --target bigquery
+        run: uv run dbt compile --project-dir dbt --profiles-dir /tmp/bq --target bigquery --no-populate-cache --target-path target_bq
+      - name: Validar sintaxe no dialeto BigQuery
+        run: uv run --with sqlglot python scripts/validate_bigquery_sql.py
+
+  airflow-dag:
+    name: DAG do Airflow
+    runs-on: ubuntu-latest
+    env:
+      AIRFLOW_HOME: /tmp/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+      EDU_PROJECT_DIR: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - name: Instalar Airflow (constraints oficiais)
+        run: uv pip install "apache-airflow==2.10.5" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt"
+      - name: Gerar landing zone
+        run: uv run python scripts/generate_landing_data.py
+      - name: DAG carrega sem erro
+        run: uv run pytest -q tests/test_pipeline.py
+      - name: Execução de teste do DAG (lote 2026-10-31)
+        run: |
+          uv run airflow db migrate
+          uv run airflow dags test edu_medallion_diario 2026-10-31

@@ -1,0 +1,6 @@
+cod_status,status,fl_evasao,fl_venda_liquida,descricao
+A,Ativa,false,true,Aluno cursando
+T,Trancada,true,true,Trancamento sem retorno até a data de corte (conta como evasão)
+C,Cancelada,true,true,Cancelamento depois do prazo de devolução
+F,Formada,false,true,Concluiu o curso
+D,Devolvida,false,false,Desistência em até 7 dias com reembolso (não é venda líquida nem evasão)

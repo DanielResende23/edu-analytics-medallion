@@ -1,0 +1,110 @@
+/// Calendário diário de 2025 a 2026 com período letivo (jan-jun = .1, jul-dez = .2).
+table dim_calendario
+	lineageTag: 357e1c99-8b93-513c-9d8b-f7f509824646
+	dataCategory: Time
+
+	column data
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isKey
+		lineageTag: eb81fe49-7884-573f-a38d-25a35bdd583c
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: a5f785a0-9eb8-52ff-895b-e333755aa195
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 915667b5-7cb4-5631-8cb7-9bb063ac9831
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column inicio_mes
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 67ca501c-5674-54fc-999f-dee8d8027da9
+		summarizeBy: none
+		sourceColumn: inicio_mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ano_mes_num
+		dataType: int64
+		formatString: 0
+		lineageTag: a2da5953-c20e-5a72-9561-20c2a56a64df
+		summarizeBy: none
+		sourceColumn: ano_mes_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes_ano
+		dataType: string
+		lineageTag: 3b884205-1685-58ae-b89b-0fa8edd3c667
+		summarizeBy: none
+		sourceColumn: mes_ano
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Semestre acadêmico no formato aaaa.s.
+	column periodo_letivo
+		dataType: string
+		lineageTag: ae5fbf9a-8536-5da2-80af-0b603697a14d
+		summarizeBy: none
+		sourceColumn: periodo_letivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column semestre
+		dataType: int64
+		formatString: 0
+		lineageTag: a291bfe8-c3ae-506a-83ac-636aed342994
+		summarizeBy: none
+		sourceColumn: semestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column fl_ate_data_corte
+		dataType: boolean
+		lineageTag: 595e6590-72f3-53c8-b905-5a948a6dfeac
+		summarizeBy: none
+		sourceColumn: fl_ate_data_corte
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Ano e mês'
+		lineageTag: 8735cc87-99d9-5408-a80f-73b43fb22aae
+
+		level ano
+			lineageTag: d7004223-984c-5b9f-9a0f-29a3eea5a89d
+			column: ano
+
+		level mes_ano
+			lineageTag: b877a96d-33bf-5f74-9c52-9a90f96fc507
+			column: mes_ano
+
+	partition dim_calendario = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "dim_calendario.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

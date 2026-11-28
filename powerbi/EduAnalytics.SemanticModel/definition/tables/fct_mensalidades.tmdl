@@ -1,0 +1,116 @@
+/// Uma linha por título de mensalidade, com dias de atraso e inadimplência na data de corte.
+table fct_mensalidades
+	lineageTag: ee4574e3-f335-5c22-9904-a3a0f93d7d71
+
+	column titulo_id
+		dataType: string
+		isHidden
+		lineageTag: 9e5934a5-652f-5ea6-9084-5aaf28ff575d
+		summarizeBy: none
+		sourceColumn: titulo_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column matricula_id
+		dataType: string
+		isHidden
+		lineageTag: 1b8a5ab6-a7dd-58e3-829c-541521758b72
+		summarizeBy: none
+		sourceColumn: matricula_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column curso_id
+		dataType: string
+		isHidden
+		lineageTag: dc8680e8-b17d-5d5f-a703-1c1767ed76e2
+		summarizeBy: none
+		sourceColumn: curso_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column safra
+		dataType: string
+		lineageTag: 24f2c1bf-14ea-589a-a8a4-58f5b1f79a30
+		summarizeBy: none
+		sourceColumn: safra
+
+		annotation SummarizationSetBy = Automatic
+
+	column parcela
+		dataType: int64
+		formatString: 0
+		lineageTag: e242a01f-529f-5685-aec4-159df8f7f178
+		summarizeBy: none
+		sourceColumn: parcela
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_vencimento
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 247be75c-c3db-5eca-a51b-13e9d46f1428
+		summarizeBy: none
+		sourceColumn: data_vencimento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column data_pagamento
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 5abbbca4-3ca5-5822-a357-9061f05ab478
+		summarizeBy: none
+		sourceColumn: data_pagamento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column valor
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f0764112-0ca1-5279-b364-e91ae0544213
+		summarizeBy: none
+		sourceColumn: valor
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_pago
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 922e984b-d947-52d4-831b-d6cdc1b1e830
+		summarizeBy: none
+		sourceColumn: valor_pago
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_atraso
+		dataType: int64
+		formatString: 0
+		lineageTag: 4726ac51-cd35-5cdc-8ac9-f170c1be2b7e
+		summarizeBy: none
+		sourceColumn: dias_atraso
+
+		annotation SummarizationSetBy = Automatic
+
+	column fl_inadimplente
+		dataType: boolean
+		lineageTag: bc32c36f-f185-5188-9b3f-60358b3ea333
+		summarizeBy: none
+		sourceColumn: fl_inadimplente
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_mensalidades = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "fct_mensalidades.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

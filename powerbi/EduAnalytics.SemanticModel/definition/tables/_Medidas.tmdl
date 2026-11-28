@@ -1,0 +1,197 @@
+table _Medidas
+	lineageTag: c38c2e0b-4092-503f-b507-3a862185fbcc
+
+	/// Leads recebidos no CRM pela data de entrada (última reentrada).
+	measure 'Leads' = COUNTROWS ( fct_leads )
+		formatString: #,0
+		displayFolder: 1. Captação
+		lineageTag: 62fa127e-9b00-58fc-b568-a023327be435
+
+	/// Leads consolidados por pessoa (primeiro lead de cada e-mail).
+	measure 'Leads Únicos' = CALCULATE ( [Leads], fct_leads[fl_lead_unico] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Captação
+		lineageTag: 1ec468e2-db42-58f3-aa75-d80b21fb5a80
+
+	/// Leads com status Qualificado no CRM.
+	measure 'Leads Qualificados' = CALCULATE ( [Leads], fct_leads[fl_qualificado] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Captação
+		lineageTag: a9ce6d68-a023-5771-8882-d1e4f17219dc
+
+	/// Leads que viraram oportunidade.
+	measure 'Oportunidades' = CALCULATE ( [Leads], fct_leads[fl_oportunidade] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Captação
+		lineageTag: 78f39d61-8097-5812-89a4-52abc4dae9cc
+
+	/// Leads que viraram matrícula (venda líquida), pela data de entrada do lead.
+	measure 'Matrículas do Funil' = CALCULATE ( [Leads], fct_leads[fl_matricula] = TRUE () )
+		formatString: #,0
+		displayFolder: 1. Captação
+		lineageTag: 72d6a6e9-ff74-5186-a937-7a3cb2254a07
+
+	/// Matrículas do funil sobre leads.
+	measure 'Conversão Lead em Matrícula' = DIVIDE ( [Matrículas do Funil], [Leads] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1. Captação
+		lineageTag: 2c1c36d2-83c9-5add-98f1-fc15bfacec4e
+
+	/// Matrículas do funil sobre leads qualificados.
+	measure 'Conversão Qualificado em Matrícula' = DIVIDE ( [Matrículas do Funil], [Leads Qualificados] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1. Captação
+		lineageTag: 1551b704-4316-5771-a97b-68a0b4ea5082
+
+	/// Venda líquida: matrículas sem devolução e com valor maior que zero, pela data da matrícula.
+	measure 'Matrículas' = CALCULATE ( COUNTROWS ( fct_matriculas ), fct_matriculas[fl_venda_liquida] = TRUE () )
+		formatString: #,0
+		displayFolder: 2. Matrículas
+		lineageTag: b69694b1-3f88-5298-a312-a61df8f8669a
+
+	/// Matrículas no mês anterior ao período filtrado.
+	measure 'Matrículas Mês Anterior' = CALCULATE ( [Matrículas], DATEADD ( dim_calendario[data], -1, MONTH ) )
+		formatString: #,0
+		displayFolder: 2. Matrículas
+		lineageTag: 723e4b2f-7d58-5696-81de-1652fc9177d6
+
+	/// Matrículas no mesmo período do ano anterior.
+	measure 'Matrículas Ano Anterior' = CALCULATE ( [Matrículas], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+		formatString: #,0
+		displayFolder: 2. Matrículas
+		lineageTag: 8b212c0b-3331-5d21-9806-80919ea06f3e
+
+	/// Variação das matrículas contra o mesmo período do ano anterior.
+	measure 'Var % Matrículas vs Ano Anterior' = DIVIDE ( [Matrículas] - [Matrículas Ano Anterior], [Matrículas Ano Anterior] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2. Matrículas
+		lineageTag: 4391f56b-7e78-5a92-8a5d-b410bd54e154
+
+	/// Meta mensal de matrículas da planilha do comercial.
+	measure 'Meta de Matrículas' = SUM ( fct_metas[meta_matriculas] )
+		formatString: #,0
+		displayFolder: 2. Matrículas
+		lineageTag: c603f2fd-fa78-5d1b-8db2-b3f48ac4f015
+
+	/// Matrículas sobre a meta.
+	measure '% Atingimento da Meta' = DIVIDE ( [Matrículas], [Meta de Matrículas] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2. Matrículas
+		lineageTag: e3bb1847-8384-5d78-b43c-e7eda1eea3e3
+
+	/// Mensalidade média contratada, já com desconto de cupom.
+	measure 'Mensalidade Média' = CALCULATE ( AVERAGE ( fct_matriculas[valor_mensalidade] ), fct_matriculas[fl_venda_liquida] = TRUE () )
+		formatString: R$\ #,0;-R$\ #,0;R$\ #,0
+		displayFolder: 2. Matrículas
+		lineageTag: 4073de77-6857-5b3e-94c8-20cd9578a03a
+
+	/// Matrículas canceladas ou trancadas sem retorno até a data de corte.
+	measure 'Alunos Evadidos' = CALCULATE ( [Matrículas], fct_matriculas[fl_evasao] = TRUE () )
+		formatString: #,0
+		displayFolder: 3. Permanência
+		lineageTag: f173365b-c2ec-5548-8e84-260eba1b79a9
+
+	/// Evadidos sobre matrículas da mesma safra ou período de ingresso.
+	measure 'Taxa de Evasão' = DIVIDE ( [Alunos Evadidos], [Matrículas] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Permanência
+		lineageTag: b92f9701-90e6-5ad9-9b60-b31f1ebd65ca
+
+	/// Evadidos nos 6 primeiros meses sobre matrículas. Compare só safras com 6 meses de observação.
+	measure 'Evasão em 6 Meses' = DIVIDE ( CALCULATE ( [Matrículas], fct_matriculas[fl_evasao] = TRUE (), fct_matriculas[meses_ate_evasao] <= 6 ), [Matrículas] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Permanência
+		lineageTag: fdc2c96b-3975-5eeb-895a-a1643c970755
+
+	/// Matrículas com a 1ª mensalidade paga com mais de 30 dias de atraso ou em aberto.
+	measure '% Atraso na 1ª Parcela' = DIVIDE ( CALCULATE ( [Matrículas], fct_matriculas[fl_atraso_1a_parcela] = TRUE () ), [Matrículas] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Permanência
+		lineageTag: 4bee5906-42e7-5147-aead-0d8b70372106
+
+	/// Matrículas com menos de 60 minutos no AVA nas 4 primeiras semanas.
+	measure '% Baixo Engajamento no AVA' = DIVIDE ( CALCULATE ( [Matrículas], fct_matriculas[fl_baixo_engajamento] = TRUE () ), [Matrículas] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Permanência
+		lineageTag: c8255ec3-f47d-571c-885e-ba483b42b056
+
+	/// Percentual de alunos ativos no mês desde o ingresso (use com mes_desde_ingresso e safra).
+	measure 'Retenção' = DIVIDE ( CALCULATE ( COUNTROWS ( fct_permanencia_mensal ), fct_permanencia_mensal[fl_ativo] = TRUE () ), COUNTROWS ( fct_permanencia_mensal ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Permanência
+		lineageTag: fdc6e908-6b18-5477-bc99-f0429e626db5
+
+	/// Valor das mensalidades pela data de vencimento.
+	measure 'Faturado' = SUM ( fct_mensalidades[valor] )
+		formatString: R$\ #,0;-R$\ #,0;R$\ #,0
+		displayFolder: 4. Financeiro
+		lineageTag: 27aa80b8-1672-503e-9948-37651ace308c
+
+	/// Valor das mensalidades pagas.
+	measure 'Recebido' = SUM ( fct_mensalidades[valor_pago] )
+		formatString: R$\ #,0;-R$\ #,0;R$\ #,0
+		displayFolder: 4. Financeiro
+		lineageTag: 7f58dc45-5111-5520-aca8-58d26d045aa4
+
+	/// Mensalidades vencidas há mais de 30 dias e não pagas na data de corte.
+	measure 'Inadimplência' = CALCULATE ( [Faturado], fct_mensalidades[fl_inadimplente] = TRUE () )
+		formatString: R$\ #,0;-R$\ #,0;R$\ #,0
+		displayFolder: 4. Financeiro
+		lineageTag: 3b666995-5f32-5b1f-8ab6-e7c4f790a767
+
+	/// Inadimplência sobre faturado.
+	measure '% Inadimplência' = DIVIDE ( [Inadimplência], [Faturado] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4. Financeiro
+		lineageTag: c9b63a64-edcd-5e7b-998f-874036f448d4
+
+	/// Custo do Google Ads.
+	measure 'Investimento em Mídia' = SUM ( fct_midia_dia[custo] )
+		formatString: R$\ #,0;-R$\ #,0;R$\ #,0
+		displayFolder: 5. Mídia e site
+		lineageTag: a4fcf646-2f93-599f-bfd3-9dee7e47b5b5
+
+	/// Conversões reportadas pelo Google Ads (costumam ser maiores que os leads do CRM).
+	measure 'Conversões da Plataforma' = SUM ( fct_midia_dia[conversoes_plataforma] )
+		formatString: #,0
+		displayFolder: 5. Mídia e site
+		lineageTag: 2a05b8fe-1856-5447-9004-59e5bc0a9bb5
+
+	/// Investimento do Google Ads por matrícula vinda do Google Ads.
+	measure 'CAC Google Ads' = DIVIDE ( [Investimento em Mídia], CALCULATE ( [Matrículas], dim_canal[canal] = "Google Ads" ) )
+		formatString: R$\ #,0;-R$\ #,0;R$\ #,0
+		displayFolder: 5. Mídia e site
+		lineageTag: 74e15019-2de7-5ca1-943c-fcf1180cd466
+
+	/// Sessões do GA4 (usuário + id da sessão), sem as cópias da sincronização.
+	measure 'Sessões' = SUM ( fct_ga4_sessoes_dia[sessoes] )
+		formatString: #,0
+		displayFolder: 5. Mídia e site
+		lineageTag: f974c6c4-268a-59dc-b644-18c57e213b0d
+
+	/// Usuários distintos do GA4 no período.
+	measure 'Usuários' = DISTINCTCOUNT ( fct_ga4_usuarios_dia[usuario_hash] )
+		formatString: #,0
+		displayFolder: 5. Mídia e site
+		lineageTag: 088bf99a-9188-58c6-b886-3a01a37ebe76
+
+	/// Sessões engajadas sobre sessões.
+	measure '% Sessões Engajadas' = DIVIDE ( SUM ( fct_ga4_sessoes_dia[sessoes_engajadas] ), [Sessões] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5. Mídia e site
+		lineageTag: a7716a64-69bc-58f2-90ec-205c76329b46
+
+	/// Sessões com formulário enviado sobre sessões.
+	measure 'Conversão do Site em Lead' = DIVIDE ( SUM ( fct_ga4_sessoes_dia[sessoes_lead] ), [Sessões] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5. Mídia e site
+		lineageTag: ab7dab83-64bc-543e-a74c-add395246c83
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [Coluna = text], {})
+				in
+				    Fonte
+

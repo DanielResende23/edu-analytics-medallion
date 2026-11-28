@@ -1,0 +1,19 @@
+# Rode o dbt a partir da raiz do repositório:
+#   uv run dbt build --project-dir dbt --profiles-dir dbt            (DuckDB local)
+#   uv run dbt build --project-dir dbt --profiles-dir dbt -t bigquery (BigQuery)
+edu_analytics:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('EDU_WAREHOUSE', 'warehouse/edu.duckdb') }}"
+      threads: 4
+    bigquery:
+      # requer: uv sync --group bigquery  e  gcloud auth application-default login
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT', 'seu-projeto-gcp') }}"
+      dataset: edu            # padrão; os modelos vão para os datasets silver e gold
+      location: "{{ env_var('GCP_LOCATION', 'US') }}"
+      threads: 4
+      job_execution_timeout_seconds: 300

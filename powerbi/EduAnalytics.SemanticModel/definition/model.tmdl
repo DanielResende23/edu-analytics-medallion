@@ -1,0 +1,24 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+	annotation PBI_QueryOrder = ["pGoldPath", "dim_calendario", "dim_canal", "dim_curso", "fct_ga4_sessoes_dia", "fct_ga4_usuarios_dia", "fct_leads", "fct_matriculas", "fct_mensalidades", "fct_metas", "fct_midia_dia", "fct_permanencia_mensal", "_Medidas"]
+
+ref table dim_calendario
+ref table dim_canal
+ref table dim_curso
+ref table fct_ga4_sessoes_dia
+ref table fct_ga4_usuarios_dia
+ref table fct_leads
+ref table fct_matriculas
+ref table fct_mensalidades
+ref table fct_metas
+ref table fct_midia_dia
+ref table fct_permanencia_mensal
+ref table _Medidas

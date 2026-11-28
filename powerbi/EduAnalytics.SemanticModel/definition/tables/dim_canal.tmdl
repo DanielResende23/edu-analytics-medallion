@@ -1,0 +1,30 @@
+/// Canais de aquisição (Google Ads, Meta Ads, Orgânico, E-mail, Indicação, Checkout direto, Direto).
+table dim_canal
+	lineageTag: 06362657-5d47-55c8-a7bf-1a194a69c905
+
+	column canal
+		dataType: string
+		lineageTag: 3fbbb38f-06b5-5bd4-8e20-fa6c453618f0
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_canal
+		dataType: string
+		lineageTag: 90588c5a-56ca-50e9-afe1-613f71e66a15
+		summarizeBy: none
+		sourceColumn: tipo_canal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_canal = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "dim_canal.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

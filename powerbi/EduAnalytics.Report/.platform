@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "EduAnalytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ceb4841f-24c5-548a-a364-8bf00af368b1"
+  }
+}

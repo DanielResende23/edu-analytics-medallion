@@ -1,0 +1,38 @@
+name: edu_analytics
+version: "1.0.0"
+config-version: 2
+profile: edu_analytics
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # data de corte do dado (D-1 do lote); inadimplência e permanência são calculadas nesta data
+  as_of_date: "2026-10-31"
+
+models:
+  edu_analytics:
+    +persist_docs:
+      relation: true
+      columns: true
+    silver:
+      +schema: silver
+      +materialized: table
+      +tags: ["silver"]
+    gold:
+      +schema: gold
+      +materialized: table
+      +tags: ["gold"]
+
+seeds:
+  edu_analytics:
+    +schema: silver
+    +tags: ["silver"]
+
+data_tests:
+  +severity: error

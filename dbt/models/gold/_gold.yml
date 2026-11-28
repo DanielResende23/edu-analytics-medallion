@@ -1,0 +1,100 @@
+version: 2
+
+models:
+  - name: dim_calendario
+    description: Calendário diário de 2025 a 2026 com período letivo (jan-jun = .1, jul-dez = .2).
+    columns:
+      - name: data
+        data_tests: [unique, not_null]
+      - name: periodo_letivo
+        description: Semestre acadêmico no formato aaaa.s.
+
+  - name: dim_curso
+    description: Cursos de pós-graduação e extensão, com área, duração e mensalidade de tabela.
+    columns:
+      - name: curso_id
+        data_tests: [unique, not_null]
+
+  - name: dim_canal
+    description: Canais de aquisição (Google Ads, Meta Ads, Orgânico, E-mail, Indicação, Checkout direto, Direto).
+    columns:
+      - name: canal
+        data_tests: [unique, not_null]
+
+  - name: fct_matriculas
+    description: >
+      Uma linha por curso + matrícula + status. Concentra as regras de negócio: venda líquida,
+      evasão, canal de origem, safra, cupom e os sinais de risco (atraso da 1ª parcela e engajamento no AVA).
+    columns:
+      - name: matricula_id
+        data_tests: [unique, not_null]
+      - name: curso_id
+        data_tests:
+          - relationships: {to: ref('dim_curso'), field: curso_id}
+      - name: canal
+        data_tests:
+          - relationships: {to: ref('dim_canal'), field: canal}
+      - name: safra
+        description: Período letivo da matrícula. Agrupa os alunos que entraram juntos.
+      - name: fl_venda_liquida
+        description: Matrícula que conta como venda; exclui devoluções (desistência em até 7 dias) e valor zero.
+      - name: fl_evasao
+        description: Cancelamento ou trancamento sem retorno até a data de corte.
+      - name: fl_atraso_1a_parcela
+        description: Primeira mensalidade paga com mais de 30 dias de atraso, ou ainda em aberto 30 dias depois do vencimento.
+      - name: fl_baixo_engajamento
+        description: Menos de 60 minutos no ambiente virtual nas 4 primeiras semanas.
+
+  - name: fct_leads
+    description: Uma linha por lead, com as flags do funil (qualificado, oportunidade, matrícula) calculadas na Gold.
+    columns:
+      - name: lead_id
+        data_tests: [unique, not_null]
+      - name: data_entrada
+        data_tests: [not_null]
+      - name: canal
+        data_tests:
+          - relationships: {to: ref('dim_canal'), field: canal}
+
+  - name: fct_mensalidades
+    description: Uma linha por título de mensalidade, com dias de atraso e inadimplência na data de corte.
+    columns:
+      - name: titulo_id
+        data_tests: [unique, not_null]
+      - name: matricula_id
+        data_tests:
+          - relationships: {to: ref('fct_matriculas'), field: matricula_id}
+
+  - name: fct_permanencia_mensal
+    description: Snapshot de permanência por matrícula e mês desde o ingresso, base da curva de retenção por safra.
+    data_tests:
+      - unique_combination:
+          columns: [matricula_id, mes_desde_ingresso]
+
+  - name: fct_ga4_sessoes_dia
+    description: Sessões do GA4 por dia, canal, dispositivo e região, com o funil do site (curso, lead, checkout, compra).
+    data_tests:
+      - unique_combination:
+          columns: [data, canal, dispositivo, regiao]
+    columns:
+      - name: canal
+        data_tests:
+          - relationships: {to: ref('dim_canal'), field: canal}
+
+  - name: fct_ga4_usuarios_dia
+    description: Usuário (hash inteiro) por dia, para contagem distinta de usuários em qualquer período.
+    data_tests:
+      - unique_combination:
+          columns: [data, usuario_hash]
+
+  - name: fct_midia_dia
+    description: Investimento, impressões, cliques e conversões reportadas pelo Google Ads por campanha e dia.
+    data_tests:
+      - unique_combination:
+          columns: [data, campanha]
+
+  - name: fct_metas
+    description: Metas mensais de matrículas e receita por área, da planilha do comercial.
+    data_tests:
+      - unique_combination:
+          columns: [mes, area]

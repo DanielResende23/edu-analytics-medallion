@@ -1,0 +1,39 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Camada Bronze: o dado como chegou da landing zone, com metadados de carga.
+      Um snapshot por lote (_batch_date); a Silver lê sempre o último lote.
+      No BigQuery é o dataset `bronze`.
+    schema: bronze
+    loaded_at_field: _ingested_at
+    freshness:
+      warn_after: {count: 26, period: hour}
+      error_after: {count: 50, period: hour}
+    tables:
+      - name: crm_leads
+        description: Leads do CRM, um por envio de formulário. UTM sem padrão e reentrada do lead.
+      - name: crm_opportunities
+        description: Oportunidades do CRM criadas a partir de leads qualificados.
+      - name: erp_candidatos
+        description: Candidatos do ERP acadêmico, com o id da oportunidade no CRM (vazio no checkout direto).
+      - name: erp_matriculas
+        description: Matrículas do ERP acadêmico. Data dd/mm/aaaa, valor com vírgula decimal, status por código.
+      - name: erp_candidato_cupom
+        description: Cupons por candidato. Desde set/2026 um candidato pode ter mais de um.
+      - name: erp_cursos
+        description: Catálogo de cursos.
+      - name: fin_mensalidades
+        description: Títulos de mensalidade, com data de pagamento vazia quando não pago.
+      - name: ava_atividade_semanal
+        description: Minutos e atividades entregues por semana no ambiente virtual de aprendizagem.
+      - name: ads_google_campaign_daily
+        description: Google Ads por campanha e dia. Custo em micros.
+      - name: metas_comerciais
+        description: Planilha de metas do comercial por mês e área.
+      - name: ga4_events
+        description: >
+          Export do GA4 no formato do BigQuery (event_params aninhado). Numa janela, a sincronização
+          gravou cópias das linhas com event_date nulo; a Silver descarta essas cópias.
+        freshness: null

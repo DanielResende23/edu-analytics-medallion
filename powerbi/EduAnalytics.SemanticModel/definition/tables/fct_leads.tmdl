@@ -1,0 +1,138 @@
+/// Uma linha por lead, com as flags do funil (qualificado, oportunidade, matrícula) calculadas na Gold.
+table fct_leads
+	lineageTag: 2ba9c0bd-3248-5c09-8340-1a6ae0f06ebf
+
+	column lead_id
+		dataType: string
+		isHidden
+		lineageTag: 41f02e89-d406-5c8a-acb0-bfe6ff4144d0
+		summarizeBy: none
+		sourceColumn: lead_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_entrada
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 61bbbe2e-2115-59b9-b4d0-38830f6f8fda
+		summarizeBy: none
+		sourceColumn: data_entrada
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column criado_em
+		dataType: dateTime
+		lineageTag: 834aa2c4-13d7-56a0-8342-f67c73a06a08
+		summarizeBy: none
+		sourceColumn: criado_em
+
+		annotation SummarizationSetBy = Automatic
+
+	column canal
+		dataType: string
+		isHidden
+		lineageTag: 8d9dea8e-714a-5180-88cd-65a7ca556ecd
+		summarizeBy: none
+		sourceColumn: canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column curso_id
+		dataType: string
+		isHidden
+		lineageTag: 03d47574-b36f-572a-bbf3-602290fc0422
+		summarizeBy: none
+		sourceColumn: curso_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column consultor_id
+		dataType: string
+		lineageTag: ed87c747-19f6-5b75-a899-8a4755817cef
+		summarizeBy: none
+		sourceColumn: consultor_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_lead
+		dataType: string
+		lineageTag: 2c41346c-d6c7-5deb-b76b-c9f6969a8813
+		summarizeBy: none
+		sourceColumn: status_lead
+
+		annotation SummarizationSetBy = Automatic
+
+	column motivo_desqualificacao
+		dataType: string
+		lineageTag: c5a13416-370b-5b9c-88d7-db5915f86566
+		summarizeBy: none
+		sourceColumn: motivo_desqualificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column fl_lead_unico
+		dataType: boolean
+		lineageTag: 342f16fe-75a1-5324-9e1b-c388b654492b
+		summarizeBy: none
+		sourceColumn: fl_lead_unico
+
+		annotation SummarizationSetBy = Automatic
+
+	column fl_qualificado
+		dataType: boolean
+		lineageTag: 0c084a80-7e42-5ecb-82c4-6a42bf2e5f56
+		summarizeBy: none
+		sourceColumn: fl_qualificado
+
+		annotation SummarizationSetBy = Automatic
+
+	column fl_oportunidade
+		dataType: boolean
+		lineageTag: 7f645d93-3fd7-5ae2-a4c4-4d4bdb0da5ff
+		summarizeBy: none
+		sourceColumn: fl_oportunidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column fl_matricula
+		dataType: boolean
+		lineageTag: 5e61e26b-8983-518b-9bc9-c53a310eaf4f
+		summarizeBy: none
+		sourceColumn: fl_matricula
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_matricula
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: fe7ff40f-5627-5363-a284-71d860d9071b
+		summarizeBy: none
+		sourceColumn: data_matricula
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dias_ate_matricula
+		dataType: int64
+		formatString: 0
+		lineageTag: b87ceaa9-b137-50b6-b134-87df4b45ec2c
+		summarizeBy: none
+		sourceColumn: dias_ate_matricula
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_leads = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "fct_leads.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,52 @@
+/// Metas mensais de matrículas e receita por área, da planilha do comercial.
+table fct_metas
+	lineageTag: 30d424f1-1626-58cb-ab23-3a1d039571ba
+
+	column mes
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: b98a0150-14dd-50b1-babc-fd3e3e3658a7
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column area
+		dataType: string
+		lineageTag: cbd9eebb-9bec-5677-8083-727aacccbcb6
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = Automatic
+
+	column meta_matriculas
+		dataType: int64
+		formatString: 0
+		lineageTag: 86ad3a08-7f48-5055-b7e0-a01afa5a8198
+		summarizeBy: none
+		sourceColumn: meta_matriculas
+
+		annotation SummarizationSetBy = Automatic
+
+	column meta_receita
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d76ab96c-364e-51ea-a560-2b15d4e2b174
+		summarizeBy: none
+		sourceColumn: meta_receita
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_metas = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "fct_metas.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

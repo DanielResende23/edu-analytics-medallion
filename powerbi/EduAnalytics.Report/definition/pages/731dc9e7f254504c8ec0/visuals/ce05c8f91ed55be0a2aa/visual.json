@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "ce05c8f91ed55be0a2aa",
+  "position": {
+    "x": 24,
+    "y": 88,
+    "z": 904,
+    "height": 120,
+    "width": 1232,
+    "tabOrder": 904
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Taxa de Evasão"
+                }
+              },
+              "queryRef": "_Medidas.Taxa de Evasão",
+              "nativeQueryRef": "Taxa de Evasão"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Evasão em 6 Meses"
+                }
+              },
+              "queryRef": "_Medidas.Evasão em 6 Meses",
+              "nativeQueryRef": "Evasão em 6 Meses"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "% Atraso na 1ª Parcela"
+                }
+              },
+              "queryRef": "_Medidas.% Atraso na 1ª Parcela",
+              "nativeQueryRef": "% Atraso na 1ª Parcela"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "% Baixo Engajamento no AVA"
+                }
+              },
+              "queryRef": "_Medidas.% Baixo Engajamento no AVA",
+              "nativeQueryRef": "% Baixo Engajamento no AVA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Inadimplência"
+                }
+              },
+              "queryRef": "_Medidas.Inadimplência",
+              "nativeQueryRef": "Inadimplência"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
