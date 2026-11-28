@@ -438,6 +438,34 @@
           "selector": {
             "metadata": "_Medidas.Conversão Lead em Matrícula"
           }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Evasão em 6 meses'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Evasão em 6 Meses (safras completas)"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Pouco acesso ao AVA'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.% Baixo Engajamento no AVA"
+          }
         }
       ]
     },

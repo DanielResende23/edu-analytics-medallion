@@ -42,6 +42,23 @@ The data brings the usual problems, all reproduced here:
 - **Funnel:** 86,231 leads, 37,458 qualified, 11,391 opportunities and 3,850 enrollments (**4.5% conversion**). Google Ads reports 41,243 conversions; the CRM receives 32,787 leads from that channel. CAC uses SIS enrollments, not platform conversions.
 - **Data quality:** the coupon fix prevents **51 extra sales** in Sep–Oct/2026 (450 with the naive join, 399 correct, +13%). The 8 invalid enrollments go to quarantine with a reason, and a reconciliation test enforces Bronze = Silver + quarantine.
 
+## Dashboard (Power BI)
+
+Three pages that answer business questions. Every KPI shows whether it improved or worsened, the period summary updates with the filters, and suggested actions come from DAX rules that quote the number behind each one.
+
+**Retention and dropout:** why students leave and what to do about it.
+
+![Retention and dropout](docs/img/05-dash-permanencia.png)
+
+<details>
+<summary><b>Overview</b> and <b>Acquisition and media</b></summary>
+
+![Overview](docs/img/04-dash-visao-geral.png)
+
+![Acquisition and media](docs/img/06-dash-captacao.png)
+
+</details>
+
 **Recommendation:** trigger retention outreach in month 1 when either signal appears (top priority when both do), and review the 30-day first-installment boleto or require a down payment.
 
 ## Architecture

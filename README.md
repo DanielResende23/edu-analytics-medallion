@@ -42,6 +42,23 @@ No caminho, o dado traz os problemas de sempre, todos reproduzidos aqui:
 - **Funil:** 86.231 leads, 37.458 qualificados, 11.391 oportunidades e 3.850 matrículas (**4,5% de conversão**). O Google Ads reporta 41.243 conversões; o CRM recebe 32.787 leads do canal. O CAC usa a matrícula do ERP, não a conversão da plataforma.
 - **Qualidade:** a correção do cupom evita **51 vendas a mais** em set–out/2026 (450 com o join ingênuo, 399 certas, +13%). As 8 matrículas inválidas ficam em quarentena com o motivo, e o teste de reconciliação garante que Bronze = Silver + quarentena.
 
+## Dashboard (Power BI)
+
+Três páginas que respondem perguntas de negócio. Cada KPI diz se melhorou ou piorou, o resumo do período muda com os filtros e as ações sugeridas vêm de regras em DAX com o número que disparou cada uma.
+
+**Permanência e evasão:** por que os alunos saem e o que fazer.
+
+![Permanência e evasão](docs/img/05-dash-permanencia.png)
+
+<details>
+<summary><b>Visão geral</b> e <b>Captação e mídia</b></summary>
+
+![Visão geral](docs/img/04-dash-visao-geral.png)
+
+![Captação e mídia](docs/img/06-dash-captacao.png)
+
+</details>
+
 **Recomendação para a escola:** acionar a retenção no 1º mês quando aparecer qualquer um dos dois sinais (prioridade máxima para os dois juntos) e rever o boleto com 1ª parcela em 30 dias, ou exigir uma entrada no ato.
 
 ## Arquitetura

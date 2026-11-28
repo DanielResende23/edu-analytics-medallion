@@ -234,6 +234,20 @@
           "selector": {
             "metadata": "_Medidas.Sessões"
           }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "'1000'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Investimento em Mídia"
+          }
         }
       ],
       "outline": [
@@ -535,6 +549,90 @@
           },
           "selector": {
             "metadata": "_Medidas.% Inadimplência"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Qualificados'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Leads Qualificados"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Oportunidades'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Oportunidades"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Matrículas do funil'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Matrículas do Funil"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Investimento'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Investimento em Mídia"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'CAC Google Ads'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.CAC Google Ads"
+          }
+        },
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Sessões no site'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Sessões"
           }
         }
       ]
