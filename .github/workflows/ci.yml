@@ -10,7 +10,7 @@ jobs:
     name: Pipeline completo (DuckDB)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
       - run: uv sync
       - name: Gerar landing zone fictícia
@@ -28,12 +28,13 @@ jobs:
     name: SQL compila para o BigQuery
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
+      # --group bigquery em todo `uv run`: sem ele o uv volta ao ambiente padrão e remove o dbt-bigquery
       - run: uv sync --group bigquery
       - name: Credencial fictícia (só para o dbt compilar, sem conectar)
         run: |
-          uv run python - <<'EOF'
+          uv run --group bigquery python - <<'EOF'
           import json
           from cryptography.hazmat.primitives import serialization
           from cryptography.hazmat.primitives.asymmetric import rsa
@@ -50,9 +51,9 @@ jobs:
               bigquery: {type: bigquery, method: service-account, keyfile: /tmp/sa.json, project: ci, dataset: edu, threads: 4}
           EOF
       - name: dbt compile --target bigquery
-        run: uv run dbt compile --project-dir dbt --profiles-dir /tmp/bq --target bigquery --no-populate-cache --target-path target_bq
+        run: uv run --group bigquery dbt compile --project-dir dbt --profiles-dir /tmp/bq --target bigquery --no-populate-cache --target-path target_bq
       - name: Validar sintaxe no dialeto BigQuery
-        run: uv run --with sqlglot python scripts/validate_bigquery_sql.py
+        run: uv run --group bigquery --with sqlglot python scripts/validate_bigquery_sql.py
 
   airflow-dag:
     name: DAG do Airflow
@@ -63,16 +64,21 @@ jobs:
       AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
       EDU_PROJECT_DIR: ${{ github.workspace }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync
-      - name: Instalar Airflow (constraints oficiais)
-        run: uv pip install "apache-airflow==2.10.5" --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt"
+      - name: Ambiente do projeto (dbt, DuckDB)
+        run: uv sync
+      - name: Airflow em ambiente separado (constraints oficiais, sem conflito com o dbt)
+        run: |
+          uv venv /tmp/af --python 3.12
+          uv pip install --python /tmp/af/bin/python "apache-airflow==2.10.5" pytest \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt"
       - name: Gerar landing zone
         run: uv run python scripts/generate_landing_data.py
+      - name: Banco de metadados do Airflow
+        run: /tmp/af/bin/airflow db migrate
       - name: DAG carrega sem erro
-        run: uv run pytest -q tests/test_pipeline.py
+        run: /tmp/af/bin/python -m pytest -q tests/test_pipeline.py
       - name: Execução de teste do DAG (lote 2026-10-31)
-        run: |
-          uv run airflow db migrate
-          uv run airflow dags test edu_medallion_diario 2026-10-31
+        # as tarefas chamam python e dbt do ambiente do projeto
+        run: PATH="${{ github.workspace }}/.venv/bin:$PATH" /tmp/af/bin/airflow dags test edu_medallion_diario 2026-10-31

@@ -1,7 +1,8 @@
 [project]
 name = "edu-analytics-medallion"
 version = "0.1.0"
-requires-python = ">=3.12"
+description = "Educação: da captação à evasão com Medallion, dbt, Airflow, BigQuery e Power BI"
+requires-python = ">=3.12,<3.13"  # dbt 1.9 e Airflow 2.10 suportam até 3.12
 dependencies = [
     "dbt-core>=1.9,<1.10",
     "dbt-duckdb>=1.9,<1.10",
