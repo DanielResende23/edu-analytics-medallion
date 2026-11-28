@@ -5,8 +5,8 @@ table dim_calendario
 
 	column data
 		dataType: dateTime
-		formatString: dd/MM/yyyy
 		isKey
+		formatString: dd/MM/yyyy
 		lineageTag: eb81fe49-7884-573f-a38d-25a35bdd583c
 		summarizeBy: none
 		sourceColumn: data
@@ -58,6 +58,7 @@ table dim_calendario
 		lineageTag: 3b884205-1685-58ae-b89b-0fa8edd3c667
 		summarizeBy: none
 		sourceColumn: mes_ano
+		sortByColumn: ano_mes_num
 
 		annotation SummarizationSetBy = Automatic
 

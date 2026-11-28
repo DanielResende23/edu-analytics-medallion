@@ -1,0 +1,84 @@
+{
+  "name": "Edu Analytics",
+  "dataColors": [
+    "#1FA2A6",
+    "#1E2B37",
+    "#B8C2C8",
+    "#E8A33D",
+    "#6C7A89",
+    "#7FC8CB",
+    "#C0392B",
+    "#1B8A5A"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1E2B37",
+  "tableAccent": "#1FA2A6",
+  "good": "#1B8A5A",
+  "neutral": "#E8A33D",
+  "bad": "#C0392B",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#1E2B37"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#4A5A6A"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 22,
+      "color": "#1E2B37"
+    }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F4F4"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F4F4F4"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "*": {
+      "*": {
+        "valueAxis": [
+          {
+            "gridlineColor": {
+              "solid": {
+                "color": "#EEF0F2"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "gridlineColor": {
+              "solid": {
+                "color": "#EEF0F2"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

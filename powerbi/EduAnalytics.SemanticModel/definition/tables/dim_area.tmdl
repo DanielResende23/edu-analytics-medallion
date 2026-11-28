@@ -1,0 +1,22 @@
+/// Áreas de conhecimento (Direito, Gestão, Tecnologia, Educação). Filtra cursos e metas.
+table dim_area
+	lineageTag: c640fd34-3184-5f89-83df-18a0ed23d859
+
+	column area
+		dataType: string
+		lineageTag: 655c8462-feeb-5d11-a66a-0baac543cc9f
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_area = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(pGoldPath & "dim_area.parquet"))
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

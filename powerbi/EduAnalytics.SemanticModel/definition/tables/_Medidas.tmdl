@@ -2,7 +2,7 @@ table _Medidas
 	lineageTag: c38c2e0b-4092-503f-b507-3a862185fbcc
 
 	/// Leads recebidos no CRM pela data de entrada (última reentrada).
-	measure 'Leads' = COUNTROWS ( fct_leads )
+	measure Leads = COUNTROWS ( fct_leads )
 		formatString: #,0
 		displayFolder: 1. Captação
 		lineageTag: 62fa127e-9b00-58fc-b568-a023327be435
@@ -20,7 +20,7 @@ table _Medidas
 		lineageTag: a9ce6d68-a023-5771-8882-d1e4f17219dc
 
 	/// Leads que viraram oportunidade.
-	measure 'Oportunidades' = CALCULATE ( [Leads], fct_leads[fl_oportunidade] = TRUE () )
+	measure Oportunidades = CALCULATE ( [Leads], fct_leads[fl_oportunidade] = TRUE () )
 		formatString: #,0
 		displayFolder: 1. Captação
 		lineageTag: 78f39d61-8097-5812-89a4-52abc4dae9cc
@@ -44,26 +44,26 @@ table _Medidas
 		lineageTag: 1551b704-4316-5771-a97b-68a0b4ea5082
 
 	/// Venda líquida: matrículas sem devolução e com valor maior que zero, pela data da matrícula.
-	measure 'Matrículas' = CALCULATE ( COUNTROWS ( fct_matriculas ), fct_matriculas[fl_venda_liquida] = TRUE () )
+	measure Matrículas = CALCULATE ( COUNTROWS ( fct_matriculas ), fct_matriculas[fl_venda_liquida] = TRUE () )
 		formatString: #,0
 		displayFolder: 2. Matrículas
 		lineageTag: b69694b1-3f88-5298-a312-a61df8f8669a
 
 	/// Matrículas no mês anterior ao período filtrado.
-	measure 'Matrículas Mês Anterior' = CALCULATE ( [Matrículas], DATEADD ( dim_calendario[data], -1, MONTH ) )
+	measure 'Matrículas Mês Anterior' = CALCULATE ( [Matrículas], REMOVEFILTERS ( dim_calendario ), DATEADD ( dim_calendario[data], -1, MONTH ) )
 		formatString: #,0
 		displayFolder: 2. Matrículas
 		lineageTag: 723e4b2f-7d58-5696-81de-1652fc9177d6
 
 	/// Matrículas no mesmo período do ano anterior.
-	measure 'Matrículas Ano Anterior' = CALCULATE ( [Matrículas], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+	measure 'Matrículas Ano Anterior' = CALCULATE ( [Matrículas], REMOVEFILTERS ( dim_calendario ), SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
 		formatString: #,0
 		displayFolder: 2. Matrículas
 		lineageTag: 8b212c0b-3331-5d21-9806-80919ea06f3e
 
 	/// Variação das matrículas contra o mesmo período do ano anterior.
 	measure 'Var % Matrículas vs Ano Anterior' = DIVIDE ( [Matrículas] - [Matrículas Ano Anterior], [Matrículas Ano Anterior] )
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: 2. Matrículas
 		lineageTag: 4391f56b-7e78-5a92-8a5d-b410bd54e154
 
@@ -97,11 +97,17 @@ table _Medidas
 		displayFolder: 3. Permanência
 		lineageTag: b92f9701-90e6-5ad9-9b60-b31f1ebd65ca
 
-	/// Evadidos nos 6 primeiros meses sobre matrículas. Compare só safras com 6 meses de observação.
+	/// Evadidos nos 6 primeiros meses sobre matrículas.
 	measure 'Evasão em 6 Meses' = DIVIDE ( CALCULATE ( [Matrículas], fct_matriculas[fl_evasao] = TRUE (), fct_matriculas[meses_ate_evasao] <= 6 ), [Matrículas] )
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 3. Permanência
 		lineageTag: fdc2c96b-3975-5eeb-895a-a1643c970755
+
+	/// Evasão em 6 meses só de matrículas com 6 meses de observação até a data de corte.
+	measure 'Evasão em 6 Meses (safras completas)' = VAR corte = EDATE ( CALCULATE ( MAX ( fct_matriculas[data_matricula] ), REMOVEFILTERS () ), -6 ) RETURN CALCULATE ( [Evasão em 6 Meses], KEEPFILTERS ( fct_matriculas[data_matricula] <= corte ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Permanência
+		lineageTag: 2ad78dad-16f0-5934-8a50-76b9db72e509
 
 	/// Matrículas com a 1ª mensalidade paga com mais de 30 dias de atraso ou em aberto.
 	measure '% Atraso na 1ª Parcela' = DIVIDE ( CALCULATE ( [Matrículas], fct_matriculas[fl_atraso_1a_parcela] = TRUE () ), [Matrículas] )
@@ -116,25 +122,25 @@ table _Medidas
 		lineageTag: c8255ec3-f47d-571c-885e-ba483b42b056
 
 	/// Percentual de alunos ativos no mês desde o ingresso (use com mes_desde_ingresso e safra).
-	measure 'Retenção' = DIVIDE ( CALCULATE ( COUNTROWS ( fct_permanencia_mensal ), fct_permanencia_mensal[fl_ativo] = TRUE () ), COUNTROWS ( fct_permanencia_mensal ) )
+	measure Retenção = DIVIDE ( CALCULATE ( COUNTROWS ( fct_permanencia_mensal ), fct_permanencia_mensal[fl_ativo] = TRUE () ), COUNTROWS ( fct_permanencia_mensal ) )
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 3. Permanência
 		lineageTag: fdc6e908-6b18-5477-bc99-f0429e626db5
 
 	/// Valor das mensalidades pela data de vencimento.
-	measure 'Faturado' = SUM ( fct_mensalidades[valor] )
+	measure Faturado = SUM ( fct_mensalidades[valor] )
 		formatString: R$\ #,0;-R$\ #,0;R$\ #,0
 		displayFolder: 4. Financeiro
 		lineageTag: 27aa80b8-1672-503e-9948-37651ace308c
 
 	/// Valor das mensalidades pagas.
-	measure 'Recebido' = SUM ( fct_mensalidades[valor_pago] )
+	measure Recebido = SUM ( fct_mensalidades[valor_pago] )
 		formatString: R$\ #,0;-R$\ #,0;R$\ #,0
 		displayFolder: 4. Financeiro
 		lineageTag: 7f58dc45-5111-5520-aca8-58d26d045aa4
 
 	/// Mensalidades vencidas há mais de 30 dias e não pagas na data de corte.
-	measure 'Inadimplência' = CALCULATE ( [Faturado], fct_mensalidades[fl_inadimplente] = TRUE () )
+	measure Inadimplência = CALCULATE ( [Faturado], fct_mensalidades[fl_inadimplente] = TRUE () )
 		formatString: R$\ #,0;-R$\ #,0;R$\ #,0
 		displayFolder: 4. Financeiro
 		lineageTag: 3b666995-5f32-5b1f-8ab6-e7c4f790a767
@@ -164,13 +170,13 @@ table _Medidas
 		lineageTag: 74e15019-2de7-5ca1-943c-fcf1180cd466
 
 	/// Sessões do GA4 (usuário + id da sessão), sem as cópias da sincronização.
-	measure 'Sessões' = SUM ( fct_ga4_sessoes_dia[sessoes] )
+	measure Sessões = SUM ( fct_ga4_sessoes_dia[sessoes] )
 		formatString: #,0
 		displayFolder: 5. Mídia e site
 		lineageTag: f974c6c4-268a-59dc-b644-18c57e213b0d
 
 	/// Usuários distintos do GA4 no período.
-	measure 'Usuários' = DISTINCTCOUNT ( fct_ga4_usuarios_dia[usuario_hash] )
+	measure Usuários = DISTINCTCOUNT ( fct_ga4_usuarios_dia[usuario_hash] )
 		formatString: #,0
 		displayFolder: 5. Mídia e site
 		lineageTag: 088bf99a-9188-58c6-b886-3a01a37ebe76
@@ -186,6 +192,494 @@ table _Medidas
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 5. Mídia e site
 		lineageTag: ab7dab83-64bc-543e-a74c-add395246c83
+
+	/// Valor do indicador da linha da matriz de comparativos no período filtrado.
+	measure 'COMP Valor Atual' = SWITCH ( SELECTEDVALUE ( d_Comparativo[indicador] ), "Matrículas", [Matrículas], "Mensalidade média", [Mensalidade Média], "Leads", [Leads], "Leads qualificados", [Leads Qualificados], "Oportunidades", [Oportunidades], "Matrículas do funil", [Matrículas do Funil], "Conversão lead em matrícula", [Conversão Lead em Matrícula], "Investimento em mídia", [Investimento em Mídia], "CAC Google Ads", [CAC Google Ads], "Sessões", [Sessões], "Faturado", [Faturado], "% Inadimplência", [% Inadimplência] )
+		displayFolder: 6. Comparativos
+		lineageTag: adef4ec1-42b6-59a9-aa9e-fc499c445ced
+
+	/// Mesmo indicador no período imediatamente anterior, com a mesma quantidade de dias.
+	measure 'COMP Período Anterior Valor' = VAR minD = MIN ( dim_calendario[data] ) VAR maxD = MAX ( dim_calendario[data] ) VAR n = INT ( maxD - minD ) + 1 RETURN CALCULATE ( [COMP Valor Atual], REMOVEFILTERS ( dim_calendario ), DATESBETWEEN ( dim_calendario[data], minD - n, minD - 1 ) )
+		displayFolder: 6. Comparativos
+		lineageTag: d26953df-2737-515c-9e02-84d078a4e98f
+
+	/// Mesmo indicador no mesmo período do ano anterior.
+	measure 'COMP Ano Anterior Valor' = CALCULATE ( [COMP Valor Atual], REMOVEFILTERS ( dim_calendario ), SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+		displayFolder: 6. Comparativos
+		lineageTag: bc6b74d8-6f84-5c66-bbf7-12c2d6b83e93
+
+	/// Valor atual formatado.
+	measure 'COMP Período' = VAR v = [COMP Valor Atual] VAR f = SELECTEDVALUE ( d_Comparativo[formato] ) RETURN IF ( ISBLANK ( v ), BLANK (), SWITCH ( f, "pct", FORMAT ( v, "0.0%" ), "brl", FORMAT ( v, "R$ #,0" ), FORMAT ( v, "#,0" ) ) )
+		displayFolder: 6. Comparativos
+		lineageTag: 08188530-a68d-5a41-9a49-f93588d272bb
+
+	/// Período anterior formatado.
+	measure 'COMP Período Anterior' = VAR v = [COMP Período Anterior Valor] VAR f = SELECTEDVALUE ( d_Comparativo[formato] ) RETURN IF ( ISBLANK ( v ), BLANK (), SWITCH ( f, "pct", FORMAT ( v, "0.0%" ), "brl", FORMAT ( v, "R$ #,0" ), FORMAT ( v, "#,0" ) ) )
+		displayFolder: 6. Comparativos
+		lineageTag: e6a836d3-60bb-5b80-ad9d-acb9c3707f2b
+
+	/// Variação contra o período anterior.
+	measure 'COMP Δ Período Anterior' = VAR a = [COMP Valor Atual] VAR p = [COMP Período Anterior Valor] RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || p = 0, BLANK (), FORMAT ( DIVIDE ( a - p, p ), "+0.0%;-0.0%;0.0%" ) )
+		displayFolder: 6. Comparativos
+		lineageTag: 43c916e5-5962-5b92-8cd5-25350c08c5c8
+
+	/// Ano anterior formatado.
+	measure 'COMP Ano Anterior' = VAR v = [COMP Ano Anterior Valor] VAR f = SELECTEDVALUE ( d_Comparativo[formato] ) RETURN IF ( ISBLANK ( v ), BLANK (), SWITCH ( f, "pct", FORMAT ( v, "0.0%" ), "brl", FORMAT ( v, "R$ #,0" ), FORMAT ( v, "#,0" ) ) )
+		displayFolder: 6. Comparativos
+		lineageTag: e6d438e5-776a-59d1-8e00-98168f56ac15
+
+	/// Variação contra o ano anterior.
+	measure 'COMP Δ Ano Anterior' = VAR a = [COMP Valor Atual] VAR p = [COMP Ano Anterior Valor] RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || p = 0, BLANK (), FORMAT ( DIVIDE ( a - p, p ), "+0.0%;-0.0%;0.0%" ) )
+		displayFolder: 6. Comparativos
+		lineageTag: b93d6a7e-66fc-5d7a-a5f7-b0ccd187ee58
+
+	/// Verde quando melhora, vermelho quando piora (respeita se maior ou menor é melhor).
+	measure 'COMP Cor Δ Período Anterior' = VAR a = [COMP Valor Atual] VAR p = [COMP Período Anterior Valor] VAR m = SELECTEDVALUE ( d_Comparativo[melhor] ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || m = 0 || a = p, "#898781", IF ( ( a - p ) * m > 0, "#1B8A5A", "#C0392B" ) )
+		displayFolder: 6. Comparativos
+		lineageTag: be8f16dc-c4e0-5df7-8dc9-de86d2b49308
+
+	/// Verde quando melhora, vermelho quando piora.
+	measure 'COMP Cor Δ Ano Anterior' = VAR a = [COMP Valor Atual] VAR p = [COMP Ano Anterior Valor] VAR m = SELECTEDVALUE ( d_Comparativo[melhor] ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || m = 0 || a = p, "#898781", IF ( ( a - p ) * m > 0, "#1B8A5A", "#C0392B" ) )
+		displayFolder: 6. Comparativos
+		lineageTag: aa0c5c02-5315-53ef-8210-63e43c7d606a
+
+	/// Resumo das matrículas do período para o subtítulo.
+	measure 'Subtítulo Matrículas' = VAR corte = CALCULATE ( MAX ( fct_matriculas[data_matricula] ), REMOVEFILTERS () ) VAR y = YEAR ( corte ) VAR a = CALCULATE ( [Matrículas], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = y, dim_calendario[data] <= corte ) VAR m = CALCULATE ( [Meta de Matrículas], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = y, dim_calendario[data] <= corte ) VAR aa = CALCULATE ( [Matrículas], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = y - 1, dim_calendario[data] <= EDATE ( corte, -12 ) ) RETURN "Em " & y & " até " & FORMAT ( corte, "dd/mm" ) & ": " & FORMAT ( a, "#,0" ) & " matrículas, " & FORMAT ( DIVIDE ( a, m ), "0%" ) & " da meta acumulada e " & FORMAT ( DIVIDE ( a - aa, aa ), "+0%;-0%" ) & " contra o mesmo período de " & ( y - 1 ) & "."
+		displayFolder: 7. Narrativa
+		lineageTag: 1239a3ff-9d88-5bd3-9385-ddac90818865
+
+	/// Como ler a matriz de comparativos.
+	measure 'Subtítulo Comparativo' = "Período filtrado contra o período anterior (mesmo número de dias) e o mesmo período do ano anterior. Verde melhora, vermelho piora."
+		displayFolder: 7. Narrativa
+		lineageTag: dd088da5-d6d2-5ff3-9892-0e8cbe044428
+
+	/// Canal com a melhor conversão no período.
+	measure 'Subtítulo Canal' = VAR melhor = CONCATENATEX ( TOPN ( 1, FILTER ( VALUES ( dim_canal[canal] ), [Leads] > 300 ), [Conversão Lead em Matrícula], DESC ), dim_canal[canal] ) RETURN "Maior conversão de lead em matrícula: " & melhor & " (" & FORMAT ( CALCULATE ( [Conversão Lead em Matrícula], dim_canal[canal] = melhor ), "0.0%" ) & ")."
+		displayFolder: 7. Narrativa
+		lineageTag: 1730e212-2a81-58b7-80b9-23d7da2fae13
+
+	/// Achado principal da evasão por sinal de risco.
+	measure 'Subtítulo Evasão' = VAR dois = CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Os dois sinais" ) VAR nenhum = CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Nenhum sinal" ) RETURN "Com os dois sinais, " & FORMAT ( dois, "0%" ) & " saem em até 6 meses; sem sinal, " & FORMAT ( nenhum, "0%" ) & ". Os dois aparecem no 1º mês."
+		displayFolder: 7. Narrativa
+		lineageTag: 14e8264e-1072-50ad-9ea2-8863338e38a5
+
+	/// Comparação da retenção no 6º mês entre safras.
+	measure 'Subtítulo Retenção' = VAR r25 = CALCULATE ( [Retenção], fct_permanencia_mensal[safra] = "2025.1", fct_permanencia_mensal[mes_desde_ingresso] = 6 ) VAR r26 = CALCULATE ( [Retenção], fct_permanencia_mensal[safra] = "2026.1", fct_permanencia_mensal[mes_desde_ingresso] = 6 ) RETURN "No 6º mês, a safra 2026.1 retém " & FORMAT ( r26, "0%" ) & " dos alunos, contra " & FORMAT ( r25, "0%" ) & " da 2025.1."
+		displayFolder: 7. Narrativa
+		lineageTag: de69a47c-81b4-52f3-b007-afd1ecd4a867
+
+	/// Atraso na 1ª parcela por forma de pagamento.
+	measure 'Subtítulo Pagamento' = VAR b = CALCULATE ( [% Atraso na 1ª Parcela], fct_matriculas[forma_pagamento] = "Boleto - 1ª parcela em 30 dias" ) VAR c = CALCULATE ( [% Atraso na 1ª Parcela], fct_matriculas[forma_pagamento] = "Cartão de crédito" ) RETURN "O boleto com 1ª parcela em 30 dias atrasa em " & FORMAT ( b, "0%" ) & " dos casos; o cartão, em " & FORMAT ( c, "0%" ) & "."
+		displayFolder: 7. Narrativa
+		lineageTag: 29ecc1b5-9ab6-595a-b8ce-fe2280ae33cc
+
+	/// Resumo do funil do período.
+	measure 'Subtítulo Captação' = VAR corte = CALCULATE ( MAX ( fct_matriculas[data_matricula] ), REMOVEFILTERS () ) VAR y = YEAR ( corte ) VAR l = CALCULATE ( [Leads], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = y, dim_calendario[data] <= corte ) VAR la = CALCULATE ( [Leads], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = y - 1, dim_calendario[data] <= EDATE ( corte, -12 ) ) VAR c = CALCULATE ( [Conversão Lead em Matrícula], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = y, dim_calendario[data] <= corte ) VAR ca = CALCULATE ( [Conversão Lead em Matrícula], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = y - 1, dim_calendario[data] <= EDATE ( corte, -12 ) ) RETURN "Em " & y & " até " & FORMAT ( corte, "dd/mm" ) & ": " & FORMAT ( l, "#,0" ) & " leads (" & FORMAT ( DIVIDE ( l - la, la ), "+0%;-0%" ) & " vs " & ( y - 1 ) & ") e conversão em matrícula de " & FORMAT ( c, "0.0%" ) & " (" & ( y - 1 ) & ": " & FORMAT ( ca, "0.0%" ) & ")."
+		displayFolder: 7. Narrativa
+		lineageTag: 47561e3c-2065-5847-b371-d757d5ddf0b2
+
+	/// Quanto falta para a meta.
+	measure 'KPI Δ · % Atingimento da Meta' = VAR f = [Meta de Matrículas] - [Matrículas] RETURN IF ( ISBLANK ( [Meta de Matrículas] ), "sem meta no período", IF ( f > 0, "Faltam " & FORMAT ( f, "#,0" ) & " de " & FORMAT ( [Meta de Matrículas], "#,0" ), "Meta de " & FORMAT ( [Meta de Matrículas], "#,0" ) & " batida" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 944823b9-dbcf-5f97-a345-69cce5fee389
+
+	/// Verde quando bate a meta.
+	measure 'KPI Cor · % Atingimento da Meta' = IF ( [% Atingimento da Meta] >= 1, "#5BE0A8", "#FF8A80" )
+		displayFolder: 8. KPIs
+		lineageTag: 3ddad84d-11f6-56bc-837a-30d1e61da1ce
+
+	/// Matrículas do ano anterior.
+	measure 'KPI Δ · Var % Matrículas vs Ano Anterior' = IF ( ISBLANK ( [Matrículas Ano Anterior] ), "sem ano anterior", FORMAT ( [Matrículas Ano Anterior], "#,0" ) & " no ano anterior" )
+		displayFolder: 8. KPIs
+		lineageTag: f52b9ee7-b41a-5e85-8aa9-b3ee6ec2c0fd
+
+	/// Verde quando cresce.
+	measure 'KPI Cor · Var % Matrículas vs Ano Anterior' = IF ( [Var % Matrículas vs Ano Anterior] > 0, "#5BE0A8", IF ( [Var % Matrículas vs Ano Anterior] < 0, "#FF8A80", "#B9D0D6" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 05f3889e-b727-54bf-8a32-43a47bea47fa
+
+	/// Matrículas na base de comparação (anterior).
+	measure 'Base PA · Matrículas' = VAR minD = MIN ( dim_calendario[data] ) VAR maxD = MAX ( dim_calendario[data] ) VAR n = INT ( maxD - minD ) + 1 RETURN CALCULATE ( [Matrículas], REMOVEFILTERS ( dim_calendario ), DATESBETWEEN ( dim_calendario[data], minD - n, minD - 1 ) )
+		displayFolder: 8. KPIs
+		lineageTag: 52ce03cc-3288-50ba-a0ab-5f6b850823b5
+
+	/// Variação de Matrículas contra o anterior, com seta.
+	measure 'KPI Δ PA · Matrículas' = VAR a = [Matrículas] VAR p = [Base PA · Matrículas] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs anterior" )
+		displayFolder: 8. KPIs
+		lineageTag: 5245ae37-288d-552e-a7b2-8dec83f397d1
+
+	/// Cor da variação de Matrículas: verde melhora, vermelho piora.
+	measure 'KPI Cor PA · Matrículas' = VAR a = [Matrículas] VAR p = [Base PA · Matrículas] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 1 = 0 || d = 0, "#B9D0D6", IF ( d * 1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 175ecc50-bf6a-50ff-9533-c3f0fee682d9
+
+	/// Mensalidade Média na base de comparação (anterior).
+	measure 'Base PA · Mensalidade Média' = VAR minD = MIN ( dim_calendario[data] ) VAR maxD = MAX ( dim_calendario[data] ) VAR n = INT ( maxD - minD ) + 1 RETURN CALCULATE ( [Mensalidade Média], REMOVEFILTERS ( dim_calendario ), DATESBETWEEN ( dim_calendario[data], minD - n, minD - 1 ) )
+		displayFolder: 8. KPIs
+		lineageTag: fbceedd1-028d-5029-bdec-ab00d35fc7c5
+
+	/// Variação de Mensalidade Média contra o anterior, com seta.
+	measure 'KPI Δ PA · Mensalidade Média' = VAR a = [Mensalidade Média] VAR p = [Base PA · Mensalidade Média] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs anterior" )
+		displayFolder: 8. KPIs
+		lineageTag: 0ebd1d59-d3df-5f4a-81b4-74bc2ef4a806
+
+	/// Cor da variação de Mensalidade Média: verde melhora, vermelho piora.
+	measure 'KPI Cor PA · Mensalidade Média' = VAR a = [Mensalidade Média] VAR p = [Base PA · Mensalidade Média] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 1 = 0 || d = 0, "#B9D0D6", IF ( d * 1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 73af6103-93db-59ca-9d90-f745511516af
+
+	/// Leads na base de comparação (anterior).
+	measure 'Base PA · Leads' = VAR minD = MIN ( dim_calendario[data] ) VAR maxD = MAX ( dim_calendario[data] ) VAR n = INT ( maxD - minD ) + 1 RETURN CALCULATE ( [Leads], REMOVEFILTERS ( dim_calendario ), DATESBETWEEN ( dim_calendario[data], minD - n, minD - 1 ) )
+		displayFolder: 8. KPIs
+		lineageTag: 3836ec47-8577-560e-aa06-8f90db07bdd4
+
+	/// Variação de Leads contra o anterior, com seta.
+	measure 'KPI Δ PA · Leads' = VAR a = [Leads] VAR p = [Base PA · Leads] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs anterior" )
+		displayFolder: 8. KPIs
+		lineageTag: 0fb8cbaa-6f21-5978-a616-00355a38ab2d
+
+	/// Cor da variação de Leads: verde melhora, vermelho piora.
+	measure 'KPI Cor PA · Leads' = VAR a = [Leads] VAR p = [Base PA · Leads] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 1 = 0 || d = 0, "#B9D0D6", IF ( d * 1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 0bec447c-dcd2-5e9a-8701-3ca7c0a670d9
+
+	/// Conversão Lead em Matrícula na base de comparação (anterior).
+	measure 'Base PA · Conversão Lead em Matrícula' = VAR minD = MIN ( dim_calendario[data] ) VAR maxD = MAX ( dim_calendario[data] ) VAR n = INT ( maxD - minD ) + 1 RETURN CALCULATE ( [Conversão Lead em Matrícula], REMOVEFILTERS ( dim_calendario ), DATESBETWEEN ( dim_calendario[data], minD - n, minD - 1 ) )
+		displayFolder: 8. KPIs
+		lineageTag: 05875eaf-ee12-57af-9631-07aa5a4cc4e1
+
+	/// Variação de Conversão Lead em Matrícula contra o anterior, com seta.
+	measure 'KPI Δ PA · Conversão Lead em Matrícula' = VAR a = [Conversão Lead em Matrícula] VAR p = [Base PA · Conversão Lead em Matrícula] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ) * 100, "0.0" ) & " p.p." & " vs anterior" )
+		displayFolder: 8. KPIs
+		lineageTag: ccb72167-f0e6-505b-ad1a-49a92a7ab574
+
+	/// Cor da variação de Conversão Lead em Matrícula: verde melhora, vermelho piora.
+	measure 'KPI Cor PA · Conversão Lead em Matrícula' = VAR a = [Conversão Lead em Matrícula] VAR p = [Base PA · Conversão Lead em Matrícula] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 1 = 0 || d = 0, "#B9D0D6", IF ( d * 1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 0f9aa5ac-b446-5b0a-89d9-be98790983b3
+
+	/// % Atraso na 1ª Parcela na base de comparação (ano ant.).
+	measure 'Base AA · % Atraso na 1ª Parcela' = CALCULATE ( [% Atraso na 1ª Parcela], REMOVEFILTERS ( dim_calendario ), SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+		displayFolder: 8. KPIs
+		lineageTag: 1aedc1ef-fecf-569a-895c-6fb1337688cd
+
+	/// Variação de % Atraso na 1ª Parcela contra o ano ant., com seta.
+	measure 'KPI Δ AA · % Atraso na 1ª Parcela' = VAR a = [% Atraso na 1ª Parcela] VAR p = [Base AA · % Atraso na 1ª Parcela] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ) * 100, "0.0" ) & " p.p." & " vs ano ant." )
+		displayFolder: 8. KPIs
+		lineageTag: 8baedf97-5a6b-53e0-ac8d-c907e37ec02c
+
+	/// Cor da variação de % Atraso na 1ª Parcela: verde melhora, vermelho piora.
+	measure 'KPI Cor AA · % Atraso na 1ª Parcela' = VAR a = [% Atraso na 1ª Parcela] VAR p = [Base AA · % Atraso na 1ª Parcela] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || -1 = 0 || d = 0, "#B9D0D6", IF ( d * -1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 4bbb0495-c821-5378-9dce-afaa450b381d
+
+	/// % Inadimplência na base de comparação (ano ant.).
+	measure 'Base AA · % Inadimplência' = CALCULATE ( [% Inadimplência], REMOVEFILTERS ( dim_calendario ), SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+		displayFolder: 8. KPIs
+		lineageTag: 804c9546-5402-5a1f-8105-6dabb682bc1e
+
+	/// Variação de % Inadimplência contra o ano ant., com seta.
+	measure 'KPI Δ AA · % Inadimplência' = VAR a = [% Inadimplência] VAR p = [Base AA · % Inadimplência] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ) * 100, "0.0" ) & " p.p." & " vs ano ant." )
+		displayFolder: 8. KPIs
+		lineageTag: d917b507-cc40-5f79-a30c-15ce88c49ebf
+
+	/// Cor da variação de % Inadimplência: verde melhora, vermelho piora.
+	measure 'KPI Cor AA · % Inadimplência' = VAR a = [% Inadimplência] VAR p = [Base AA · % Inadimplência] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || -1 = 0 || d = 0, "#B9D0D6", IF ( d * -1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 947cc337-93de-55b7-a067-238fc5eff462
+
+	/// Matrículas na base de comparação (ano ant.).
+	measure 'Base AA · Matrículas' = CALCULATE ( [Matrículas], REMOVEFILTERS ( dim_calendario ), SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+		displayFolder: 8. KPIs
+		lineageTag: 929cb94b-0a2b-583a-8864-6fa4eca15677
+
+	/// Variação de Matrículas contra o ano ant., com seta.
+	measure 'KPI Δ AA · Matrículas' = VAR a = [Matrículas] VAR p = [Base AA · Matrículas] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs ano ant." )
+		displayFolder: 8. KPIs
+		lineageTag: 91c4da13-4915-5371-9950-50a3800a3629
+
+	/// Cor da variação de Matrículas: verde melhora, vermelho piora.
+	measure 'KPI Cor AA · Matrículas' = VAR a = [Matrículas] VAR p = [Base AA · Matrículas] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 1 = 0 || d = 0, "#B9D0D6", IF ( d * 1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: c892f3b9-1f4d-5a09-aa10-1fe7e7a777d0
+
+	/// Evasão em 6 Meses (safras completas) na base de comparação (ano ant.).
+	measure 'Base AA · Evasão em 6 Meses (safras completas)' = CALCULATE ( [Evasão em 6 Meses (safras completas)], REMOVEFILTERS ( dim_calendario ), SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+		displayFolder: 8. KPIs
+		lineageTag: cd73f8fc-6d7e-5b62-bce5-23c705b7f8d4
+
+	/// Variação de Evasão em 6 Meses (safras completas) contra o ano ant., com seta.
+	measure 'KPI Δ AA · Evasão em 6 Meses (safras completas)' = VAR a = [Evasão em 6 Meses (safras completas)] VAR p = [Base AA · Evasão em 6 Meses (safras completas)] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ) * 100, "0.0" ) & " p.p." & " vs ano ant." )
+		displayFolder: 8. KPIs
+		lineageTag: 7d162138-c98b-555c-a81d-1e9e15affd34
+
+	/// Cor da variação de Evasão em 6 Meses (safras completas): verde melhora, vermelho piora.
+	measure 'KPI Cor AA · Evasão em 6 Meses (safras completas)' = VAR a = [Evasão em 6 Meses (safras completas)] VAR p = [Base AA · Evasão em 6 Meses (safras completas)] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || -1 = 0 || d = 0, "#B9D0D6", IF ( d * -1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 5acc369e-b1f1-5468-8724-a198c452b526
+
+	/// % Baixo Engajamento no AVA na base de comparação (ano ant.).
+	measure 'Base AA · % Baixo Engajamento no AVA' = CALCULATE ( [% Baixo Engajamento no AVA], REMOVEFILTERS ( dim_calendario ), SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+		displayFolder: 8. KPIs
+		lineageTag: 1fb9fac7-6330-59ff-b01d-0c70a6e3775c
+
+	/// Variação de % Baixo Engajamento no AVA contra o ano ant., com seta.
+	measure 'KPI Δ AA · % Baixo Engajamento no AVA' = VAR a = [% Baixo Engajamento no AVA] VAR p = [Base AA · % Baixo Engajamento no AVA] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ) * 100, "0.0" ) & " p.p." & " vs ano ant." )
+		displayFolder: 8. KPIs
+		lineageTag: fb04c4c5-69ea-51ad-81eb-1ed684d4611b
+
+	/// Cor da variação de % Baixo Engajamento no AVA: verde melhora, vermelho piora.
+	measure 'KPI Cor AA · % Baixo Engajamento no AVA' = VAR a = [% Baixo Engajamento no AVA] VAR p = [Base AA · % Baixo Engajamento no AVA] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || -1 = 0 || d = 0, "#B9D0D6", IF ( d * -1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 8f7d6293-1117-5975-abd7-1f2888f83b4c
+
+	/// Leads Qualificados na base de comparação (anterior).
+	measure 'Base PA · Leads Qualificados' = VAR minD = MIN ( dim_calendario[data] ) VAR maxD = MAX ( dim_calendario[data] ) VAR n = INT ( maxD - minD ) + 1 RETURN CALCULATE ( [Leads Qualificados], REMOVEFILTERS ( dim_calendario ), DATESBETWEEN ( dim_calendario[data], minD - n, minD - 1 ) )
+		displayFolder: 8. KPIs
+		lineageTag: a218b198-2608-5231-93e9-df1e811ba190
+
+	/// Variação de Leads Qualificados contra o anterior, com seta.
+	measure 'KPI Δ PA · Leads Qualificados' = VAR a = [Leads Qualificados] VAR p = [Base PA · Leads Qualificados] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs anterior" )
+		displayFolder: 8. KPIs
+		lineageTag: 4f695ce4-a86f-58e7-bf30-140a68635fce
+
+	/// Cor da variação de Leads Qualificados: verde melhora, vermelho piora.
+	measure 'KPI Cor PA · Leads Qualificados' = VAR a = [Leads Qualificados] VAR p = [Base PA · Leads Qualificados] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 1 = 0 || d = 0, "#B9D0D6", IF ( d * 1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 3a26c84f-017e-58b8-b1ac-22dba86b003b
+
+	/// Oportunidades na base de comparação (anterior).
+	measure 'Base PA · Oportunidades' = VAR minD = MIN ( dim_calendario[data] ) VAR maxD = MAX ( dim_calendario[data] ) VAR n = INT ( maxD - minD ) + 1 RETURN CALCULATE ( [Oportunidades], REMOVEFILTERS ( dim_calendario ), DATESBETWEEN ( dim_calendario[data], minD - n, minD - 1 ) )
+		displayFolder: 8. KPIs
+		lineageTag: b515c041-a614-5f11-bd12-5dabf6756257
+
+	/// Variação de Oportunidades contra o anterior, com seta.
+	measure 'KPI Δ PA · Oportunidades' = VAR a = [Oportunidades] VAR p = [Base PA · Oportunidades] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs anterior" )
+		displayFolder: 8. KPIs
+		lineageTag: f3253e6a-8b3e-591a-813e-26e0e72c1126
+
+	/// Cor da variação de Oportunidades: verde melhora, vermelho piora.
+	measure 'KPI Cor PA · Oportunidades' = VAR a = [Oportunidades] VAR p = [Base PA · Oportunidades] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 1 = 0 || d = 0, "#B9D0D6", IF ( d * 1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: ec7907b2-5a83-50b6-86cd-da96a8b2e57f
+
+	/// Matrículas do Funil na base de comparação (anterior).
+	measure 'Base PA · Matrículas do Funil' = VAR minD = MIN ( dim_calendario[data] ) VAR maxD = MAX ( dim_calendario[data] ) VAR n = INT ( maxD - minD ) + 1 RETURN CALCULATE ( [Matrículas do Funil], REMOVEFILTERS ( dim_calendario ), DATESBETWEEN ( dim_calendario[data], minD - n, minD - 1 ) )
+		displayFolder: 8. KPIs
+		lineageTag: 6c3dd942-4c61-52d9-8beb-8249899b62df
+
+	/// Variação de Matrículas do Funil contra o anterior, com seta.
+	measure 'KPI Δ PA · Matrículas do Funil' = VAR a = [Matrículas do Funil] VAR p = [Base PA · Matrículas do Funil] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs anterior" )
+		displayFolder: 8. KPIs
+		lineageTag: a6123dfc-bf93-5558-8289-c27c0edaadd0
+
+	/// Cor da variação de Matrículas do Funil: verde melhora, vermelho piora.
+	measure 'KPI Cor PA · Matrículas do Funil' = VAR a = [Matrículas do Funil] VAR p = [Base PA · Matrículas do Funil] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 1 = 0 || d = 0, "#B9D0D6", IF ( d * 1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 36598d70-b3f5-5183-8162-895e07f5050f
+
+	/// Investimento em Mídia na base de comparação (ano ant.).
+	measure 'Base AA · Investimento em Mídia' = CALCULATE ( [Investimento em Mídia], REMOVEFILTERS ( dim_calendario ), SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+		displayFolder: 8. KPIs
+		lineageTag: 0cd23aa4-e651-53d3-9aeb-2fe9d15217a4
+
+	/// Variação de Investimento em Mídia contra o ano ant., com seta.
+	measure 'KPI Δ AA · Investimento em Mídia' = VAR a = [Investimento em Mídia] VAR p = [Base AA · Investimento em Mídia] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs ano ant." )
+		displayFolder: 8. KPIs
+		lineageTag: 2e44f85b-16c6-5fd6-bf04-32c0c88fcf16
+
+	/// Cor da variação de Investimento em Mídia: verde melhora, vermelho piora.
+	measure 'KPI Cor AA · Investimento em Mídia' = VAR a = [Investimento em Mídia] VAR p = [Base AA · Investimento em Mídia] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 0 = 0 || d = 0, "#B9D0D6", IF ( d * 0 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 828b2c40-fd46-5bf6-8660-b45899cb385e
+
+	/// CAC Google Ads na base de comparação (ano ant.).
+	measure 'Base AA · CAC Google Ads' = CALCULATE ( [CAC Google Ads], REMOVEFILTERS ( dim_calendario ), SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+		displayFolder: 8. KPIs
+		lineageTag: 93cfbcca-0da1-56e8-a57c-0fd722f5e7d6
+
+	/// Variação de CAC Google Ads contra o ano ant., com seta.
+	measure 'KPI Δ AA · CAC Google Ads' = VAR a = [CAC Google Ads] VAR p = [Base AA · CAC Google Ads] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs ano ant." )
+		displayFolder: 8. KPIs
+		lineageTag: 4babfabe-5534-5631-9492-5563bbf1133e
+
+	/// Cor da variação de CAC Google Ads: verde melhora, vermelho piora.
+	measure 'KPI Cor AA · CAC Google Ads' = VAR a = [CAC Google Ads] VAR p = [Base AA · CAC Google Ads] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || -1 = 0 || d = 0, "#B9D0D6", IF ( d * -1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: fcf7c173-3a73-5dfb-ab89-9d60324d8f10
+
+	/// Sessões na base de comparação (anterior).
+	measure 'Base PA · Sessões' = VAR minD = MIN ( dim_calendario[data] ) VAR maxD = MAX ( dim_calendario[data] ) VAR n = INT ( maxD - minD ) + 1 RETURN CALCULATE ( [Sessões], REMOVEFILTERS ( dim_calendario ), DATESBETWEEN ( dim_calendario[data], minD - n, minD - 1 ) )
+		displayFolder: 8. KPIs
+		lineageTag: 7971ce8e-646d-5a25-8d70-bc41198cd71e
+
+	/// Variação de Sessões contra o anterior, com seta.
+	measure 'KPI Δ PA · Sessões' = VAR a = [Sessões] VAR p = [Base PA · Sessões] VAR d = DIVIDE ( a - p, p ) RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ), "sem base de comparação", IF ( d > 0, "▲ ", IF ( d < 0, "▼ ", "● " ) ) & FORMAT ( ABS ( d ), "0.0%" ) & " vs anterior" )
+		displayFolder: 8. KPIs
+		lineageTag: 086e5a04-b16c-5c9d-8a22-5fe4a2166ae5
+
+	/// Cor da variação de Sessões: verde melhora, vermelho piora.
+	measure 'KPI Cor PA · Sessões' = VAR a = [Sessões] VAR p = [Base PA · Sessões] VAR d = a - p RETURN IF ( ISBLANK ( a ) || ISBLANK ( p ) || 1 = 0 || d = 0, "#B9D0D6", IF ( d * 1 > 0, "#5BE0A8", "#FF8A80" ) )
+		displayFolder: 8. KPIs
+		lineageTag: 78ae3ebd-d082-55e3-9a42-a737799344de
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Matrículas' = FORMAT ( [Matrículas], "#,0" )
+		displayFolder: 9. Resumo
+		lineageTag: f131a62c-2664-5bd2-a915-ed739c464495
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI % Meta' = FORMAT ( [% Atingimento da Meta], "0%" )
+		displayFolder: 9. Resumo
+		lineageTag: e5275d3c-295b-5d87-a470-36af80b3db69
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Var AA' = FORMAT ( [Var % Matrículas vs Ano Anterior], "+0.0%;-0.0%" )
+		displayFolder: 9. Resumo
+		lineageTag: 4718f805-8d0c-5b7e-86da-2f42da6bafe2
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Canal Top' = VAR c = MAXX ( TOPN ( 1, VALUES ( dim_canal[canal] ), [Matrículas], DESC ), dim_canal[canal] ) RETURN c & " (" & FORMAT ( DIVIDE ( CALCULATE ( [Matrículas], dim_canal[canal] = c ), [Matrículas] ), "0%" ) & ")"
+		displayFolder: 9. Resumo
+		lineageTag: fdad788e-f990-58fa-bf71-54f70098709d
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Conversão' = FORMAT ( [Conversão Lead em Matrícula], "0.0%" )
+		displayFolder: 9. Resumo
+		lineageTag: dd536a84-7478-595b-a6c0-54bc12e81480
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Conversão Anterior' = FORMAT ( [Base PA · Conversão Lead em Matrícula], "0.0%" )
+		displayFolder: 9. Resumo
+		lineageTag: db6f3dc8-5b75-5298-bccf-90fb97f11b5c
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Conversão Direção' = VAR a = [Conversão Lead em Matrícula] VAR p = [Base PA · Conversão Lead em Matrícula] RETURN IF ( a > p, "acima", IF ( a < p, "abaixo", "igual" ) )
+		displayFolder: 9. Resumo
+		lineageTag: 0b40fe90-d2d6-5f9c-8bbd-79580c4a1a1c
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Atraso' = FORMAT ( [% Atraso na 1ª Parcela], "0%" )
+		displayFolder: 9. Resumo
+		lineageTag: eddd16ed-2210-5c52-8816-e19c50ac5320
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Atraso AA' = FORMAT ( [Base AA · % Atraso na 1ª Parcela], "0%" )
+		displayFolder: 9. Resumo
+		lineageTag: 42b5fe82-90a1-5aff-9f04-c452449a33b2
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Inadimplência' = FORMAT ( [% Inadimplência], "0.0%" )
+		displayFolder: 9. Resumo
+		lineageTag: a3d11818-58de-59fa-9b1f-a0994c7da819
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Evasão 6m' = FORMAT ( [Evasão em 6 Meses (safras completas)], "0%" )
+		displayFolder: 9. Resumo
+		lineageTag: 8b20d171-9377-5daa-8e60-50b86ddc3908
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Evasão Dois' = FORMAT ( CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Os dois sinais" ), "0%" )
+		displayFolder: 9. Resumo
+		lineageTag: 9e9d8eb5-5c99-5302-97ff-9dc932978491
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Evasão Nenhum' = FORMAT ( CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Nenhum sinal" ), "0%" )
+		displayFolder: 9. Resumo
+		lineageTag: d85cd048-3708-517b-8a46-b03616d6dd5a
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Atraso Boleto' = FORMAT ( CALCULATE ( [% Atraso na 1ª Parcela], fct_matriculas[forma_pagamento] = "Boleto - 1ª parcela em 30 dias" ), "0%" )
+		displayFolder: 9. Resumo
+		lineageTag: 3c90d47d-8421-5556-ac94-36a123d3af57
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Leads' = FORMAT ( [Leads], "#,0" )
+		displayFolder: 9. Resumo
+		lineageTag: 19a4f633-5f24-58d0-9df2-800350fcca8f
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Matrículas Funil' = FORMAT ( [Matrículas do Funil], "#,0" )
+		displayFolder: 9. Resumo
+		lineageTag: 9972b87f-8f15-5056-84ac-23cbc1c39ee5
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Canal Conv Top' = VAR c = MAXX ( TOPN ( 1, FILTER ( VALUES ( dim_canal[canal] ), [Leads] > 300 ), [Conversão Lead em Matrícula], DESC ), dim_canal[canal] ) RETURN c & " (" & FORMAT ( CALCULATE ( [Conversão Lead em Matrícula], dim_canal[canal] = c ), "0.0%" ) & ")"
+		displayFolder: 9. Resumo
+		lineageTag: db98cf0c-1333-5895-8e3b-2e7c2f201a0d
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Investimento' = FORMAT ( [Investimento em Mídia], "R$ #,0" )
+		displayFolder: 9. Resumo
+		lineageTag: a45cff40-dc4e-5846-8254-bc8d32e77689
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI CAC' = FORMAT ( [CAC Google Ads], "R$ #,0" )
+		displayFolder: 9. Resumo
+		lineageTag: 04c5984c-6131-5a34-ab0a-e97f45509079
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI CAC Var' = FORMAT ( DIVIDE ( [CAC Google Ads] - [Base AA · CAC Google Ads], [Base AA · CAC Google Ads] ), "+0%;-0%" )
+		displayFolder: 9. Resumo
+		lineageTag: 5ad95b24-9efe-5832-bb7d-6e4c0de346f6
+
+	/// Valor formatado usado no resumo interativo.
+	measure 'UI Conv Site' = FORMAT ( [Conversão do Site em Lead], "0.0%" )
+		displayFolder: 9. Resumo
+		lineageTag: c7346406-7e4f-5a98-aa20-a91d0d33a430
+
+	/// Ação sugerida nº 1 da página visao_geral, pela regra de maior prioridade que se aplica.
+	measure 'Ação visao_geral 1' = VAR t = UNION ( ROW ( "p", 1, "ok", [% Atingimento da Meta] < 0.95, "txt", "• Matrículas em " & FORMAT ( [% Atingimento da Meta], "0%" ) & " da meta: reforçar a captação em " & MAXX ( TOPN ( 1, FILTER ( VALUES ( dim_area[area] ), NOT ISBLANK ( dim_area[area] ) && NOT ISBLANK ( [% Atingimento da Meta] ) ), [% Atingimento da Meta], ASC ), dim_area[area] ) & ", a área mais longe da meta." ) , ROW ( "p", 2, "ok", [Conversão Lead em Matrícula] < [Base PA · Conversão Lead em Matrícula], "txt", "• A conversão de lead caiu para " & FORMAT ( [Conversão Lead em Matrícula], "0.0%" ) & " (era " & FORMAT ( [Base PA · Conversão Lead em Matrícula], "0.0%" ) & "): revisar o tempo do primeiro contato do comercial." ) , ROW ( "p", 3, "ok", [% Atraso na 1ª Parcela] > 0.15, "txt", "• " & FORMAT ( [% Atraso na 1ª Parcela], "0%" ) & " atrasaram a 1ª parcela: cobrar na 1ª semana e rever o boleto com 1ª parcela em 30 dias." ) , ROW ( "p", 4, "ok", [% Inadimplência] > [Base AA · % Inadimplência], "txt", "• Inadimplência subiu para " & FORMAT ( [% Inadimplência], "0.0%" ) & " (ano anterior: " & FORMAT ( [Base AA · % Inadimplência], "0.0%" ) & "): priorizar a régua de cobrança acima de 30 dias." ) , ROW ( "p", 5, "ok", [Var % Matrículas vs Ano Anterior] > 0.1, "txt", "• Matrículas " & FORMAT ( [Var % Matrículas vs Ano Anterior], "+0%" ) & " sobre o ano anterior: manter o investimento nos canais que mais convertem." ) ) VAR f = FILTER ( t, [ok] ) RETURN IF ( COUNTROWS ( f ) < 1, "• Indicadores dentro do esperado no período: manter o plano atual.", MAXX ( TOPN ( 1, TOPN ( 1, f, [p], ASC ), [p], DESC ), [txt] ) )
+		displayFolder: 10. Ações
+		lineageTag: 849c7353-d9ab-55ab-9799-efd1200da0c1
+
+	/// Ação sugerida nº 2 da página visao_geral, pela regra de maior prioridade que se aplica.
+	measure 'Ação visao_geral 2' = VAR t = UNION ( ROW ( "p", 1, "ok", [% Atingimento da Meta] < 0.95, "txt", "• Matrículas em " & FORMAT ( [% Atingimento da Meta], "0%" ) & " da meta: reforçar a captação em " & MAXX ( TOPN ( 1, FILTER ( VALUES ( dim_area[area] ), NOT ISBLANK ( dim_area[area] ) && NOT ISBLANK ( [% Atingimento da Meta] ) ), [% Atingimento da Meta], ASC ), dim_area[area] ) & ", a área mais longe da meta." ) , ROW ( "p", 2, "ok", [Conversão Lead em Matrícula] < [Base PA · Conversão Lead em Matrícula], "txt", "• A conversão de lead caiu para " & FORMAT ( [Conversão Lead em Matrícula], "0.0%" ) & " (era " & FORMAT ( [Base PA · Conversão Lead em Matrícula], "0.0%" ) & "): revisar o tempo do primeiro contato do comercial." ) , ROW ( "p", 3, "ok", [% Atraso na 1ª Parcela] > 0.15, "txt", "• " & FORMAT ( [% Atraso na 1ª Parcela], "0%" ) & " atrasaram a 1ª parcela: cobrar na 1ª semana e rever o boleto com 1ª parcela em 30 dias." ) , ROW ( "p", 4, "ok", [% Inadimplência] > [Base AA · % Inadimplência], "txt", "• Inadimplência subiu para " & FORMAT ( [% Inadimplência], "0.0%" ) & " (ano anterior: " & FORMAT ( [Base AA · % Inadimplência], "0.0%" ) & "): priorizar a régua de cobrança acima de 30 dias." ) , ROW ( "p", 5, "ok", [Var % Matrículas vs Ano Anterior] > 0.1, "txt", "• Matrículas " & FORMAT ( [Var % Matrículas vs Ano Anterior], "+0%" ) & " sobre o ano anterior: manter o investimento nos canais que mais convertem." ) ) VAR f = FILTER ( t, [ok] ) RETURN IF ( COUNTROWS ( f ) < 2, BLANK (), MAXX ( TOPN ( 1, TOPN ( 2, f, [p], ASC ), [p], DESC ), [txt] ) )
+		displayFolder: 10. Ações
+		lineageTag: d3388f86-e59b-5242-b895-cee85299808b
+
+	/// Ação sugerida nº 3 da página visao_geral, pela regra de maior prioridade que se aplica.
+	measure 'Ação visao_geral 3' = VAR t = UNION ( ROW ( "p", 1, "ok", [% Atingimento da Meta] < 0.95, "txt", "• Matrículas em " & FORMAT ( [% Atingimento da Meta], "0%" ) & " da meta: reforçar a captação em " & MAXX ( TOPN ( 1, FILTER ( VALUES ( dim_area[area] ), NOT ISBLANK ( dim_area[area] ) && NOT ISBLANK ( [% Atingimento da Meta] ) ), [% Atingimento da Meta], ASC ), dim_area[area] ) & ", a área mais longe da meta." ) , ROW ( "p", 2, "ok", [Conversão Lead em Matrícula] < [Base PA · Conversão Lead em Matrícula], "txt", "• A conversão de lead caiu para " & FORMAT ( [Conversão Lead em Matrícula], "0.0%" ) & " (era " & FORMAT ( [Base PA · Conversão Lead em Matrícula], "0.0%" ) & "): revisar o tempo do primeiro contato do comercial." ) , ROW ( "p", 3, "ok", [% Atraso na 1ª Parcela] > 0.15, "txt", "• " & FORMAT ( [% Atraso na 1ª Parcela], "0%" ) & " atrasaram a 1ª parcela: cobrar na 1ª semana e rever o boleto com 1ª parcela em 30 dias." ) , ROW ( "p", 4, "ok", [% Inadimplência] > [Base AA · % Inadimplência], "txt", "• Inadimplência subiu para " & FORMAT ( [% Inadimplência], "0.0%" ) & " (ano anterior: " & FORMAT ( [Base AA · % Inadimplência], "0.0%" ) & "): priorizar a régua de cobrança acima de 30 dias." ) , ROW ( "p", 5, "ok", [Var % Matrículas vs Ano Anterior] > 0.1, "txt", "• Matrículas " & FORMAT ( [Var % Matrículas vs Ano Anterior], "+0%" ) & " sobre o ano anterior: manter o investimento nos canais que mais convertem." ) ) VAR f = FILTER ( t, [ok] ) RETURN IF ( COUNTROWS ( f ) < 3, BLANK (), MAXX ( TOPN ( 1, TOPN ( 3, f, [p], ASC ), [p], DESC ), [txt] ) )
+		displayFolder: 10. Ações
+		lineageTag: 8eab2854-413c-5e7b-b03f-16ace3ad8a75
+
+	/// Ação sugerida nº 1 da página permanencia, pela regra de maior prioridade que se aplica.
+	measure 'Ação permanencia 1' = VAR t = UNION ( ROW ( "p", 1, "ok", CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Os dois sinais" ) > 0.4, "txt", "• Criar alerta de retenção no 1º mês para quem atrasa a 1ª parcela e acessa pouco o AVA (" & FORMAT ( CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Os dois sinais" ), "0%" ) & " saem em até 6 meses)." ) , ROW ( "p", 2, "ok", CALCULATE ( [% Atraso na 1ª Parcela], fct_matriculas[forma_pagamento] = "Boleto - 1ª parcela em 30 dias" ) > 0.25, "txt", "• Rever o boleto com 1ª parcela em 30 dias (" & FORMAT ( CALCULATE ( [% Atraso na 1ª Parcela], fct_matriculas[forma_pagamento] = "Boleto - 1ª parcela em 30 dias" ), "0%" ) & " de atraso) ou exigir entrada no ato da matrícula." ) , ROW ( "p", 3, "ok", [% Baixo Engajamento no AVA] > 0.15, "txt", "• " & FORMAT ( [% Baixo Engajamento no AVA], "0%" ) & " acessam pouco o AVA nas 4 primeiras semanas: contato do tutor na 1ª semana." ) , ROW ( "p", 4, "ok", [% Atraso na 1ª Parcela] > [Base AA · % Atraso na 1ª Parcela], "txt", "• O atraso na 1ª parcela subiu para " & FORMAT ( [% Atraso na 1ª Parcela], "0%" ) & " (ano anterior: " & FORMAT ( [Base AA · % Atraso na 1ª Parcela], "0%" ) & "): acompanhar a safra mês a mês." ) ) VAR f = FILTER ( t, [ok] ) RETURN IF ( COUNTROWS ( f ) < 1, "• Indicadores dentro do esperado no período: manter o plano atual.", MAXX ( TOPN ( 1, TOPN ( 1, f, [p], ASC ), [p], DESC ), [txt] ) )
+		displayFolder: 10. Ações
+		lineageTag: 9268ebb6-3040-5b7a-8634-2aefc1c60669
+
+	/// Ação sugerida nº 2 da página permanencia, pela regra de maior prioridade que se aplica.
+	measure 'Ação permanencia 2' = VAR t = UNION ( ROW ( "p", 1, "ok", CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Os dois sinais" ) > 0.4, "txt", "• Criar alerta de retenção no 1º mês para quem atrasa a 1ª parcela e acessa pouco o AVA (" & FORMAT ( CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Os dois sinais" ), "0%" ) & " saem em até 6 meses)." ) , ROW ( "p", 2, "ok", CALCULATE ( [% Atraso na 1ª Parcela], fct_matriculas[forma_pagamento] = "Boleto - 1ª parcela em 30 dias" ) > 0.25, "txt", "• Rever o boleto com 1ª parcela em 30 dias (" & FORMAT ( CALCULATE ( [% Atraso na 1ª Parcela], fct_matriculas[forma_pagamento] = "Boleto - 1ª parcela em 30 dias" ), "0%" ) & " de atraso) ou exigir entrada no ato da matrícula." ) , ROW ( "p", 3, "ok", [% Baixo Engajamento no AVA] > 0.15, "txt", "• " & FORMAT ( [% Baixo Engajamento no AVA], "0%" ) & " acessam pouco o AVA nas 4 primeiras semanas: contato do tutor na 1ª semana." ) , ROW ( "p", 4, "ok", [% Atraso na 1ª Parcela] > [Base AA · % Atraso na 1ª Parcela], "txt", "• O atraso na 1ª parcela subiu para " & FORMAT ( [% Atraso na 1ª Parcela], "0%" ) & " (ano anterior: " & FORMAT ( [Base AA · % Atraso na 1ª Parcela], "0%" ) & "): acompanhar a safra mês a mês." ) ) VAR f = FILTER ( t, [ok] ) RETURN IF ( COUNTROWS ( f ) < 2, BLANK (), MAXX ( TOPN ( 1, TOPN ( 2, f, [p], ASC ), [p], DESC ), [txt] ) )
+		displayFolder: 10. Ações
+		lineageTag: b9bc4d30-5efb-5bd1-b1d3-b9f39bd2e695
+
+	/// Ação sugerida nº 3 da página permanencia, pela regra de maior prioridade que se aplica.
+	measure 'Ação permanencia 3' = VAR t = UNION ( ROW ( "p", 1, "ok", CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Os dois sinais" ) > 0.4, "txt", "• Criar alerta de retenção no 1º mês para quem atrasa a 1ª parcela e acessa pouco o AVA (" & FORMAT ( CALCULATE ( [Evasão em 6 Meses (safras completas)], fct_matriculas[sinal_risco] = "Os dois sinais" ), "0%" ) & " saem em até 6 meses)." ) , ROW ( "p", 2, "ok", CALCULATE ( [% Atraso na 1ª Parcela], fct_matriculas[forma_pagamento] = "Boleto - 1ª parcela em 30 dias" ) > 0.25, "txt", "• Rever o boleto com 1ª parcela em 30 dias (" & FORMAT ( CALCULATE ( [% Atraso na 1ª Parcela], fct_matriculas[forma_pagamento] = "Boleto - 1ª parcela em 30 dias" ), "0%" ) & " de atraso) ou exigir entrada no ato da matrícula." ) , ROW ( "p", 3, "ok", [% Baixo Engajamento no AVA] > 0.15, "txt", "• " & FORMAT ( [% Baixo Engajamento no AVA], "0%" ) & " acessam pouco o AVA nas 4 primeiras semanas: contato do tutor na 1ª semana." ) , ROW ( "p", 4, "ok", [% Atraso na 1ª Parcela] > [Base AA · % Atraso na 1ª Parcela], "txt", "• O atraso na 1ª parcela subiu para " & FORMAT ( [% Atraso na 1ª Parcela], "0%" ) & " (ano anterior: " & FORMAT ( [Base AA · % Atraso na 1ª Parcela], "0%" ) & "): acompanhar a safra mês a mês." ) ) VAR f = FILTER ( t, [ok] ) RETURN IF ( COUNTROWS ( f ) < 3, BLANK (), MAXX ( TOPN ( 1, TOPN ( 3, f, [p], ASC ), [p], DESC ), [txt] ) )
+		displayFolder: 10. Ações
+		lineageTag: 2f2bf0d3-a185-5d23-9bc3-16e240fb0415
+
+	/// Ação sugerida nº 1 da página captacao_midia, pela regra de maior prioridade que se aplica.
+	measure 'Ação captacao_midia 1' = VAR t = UNION ( ROW ( "p", 1, "ok", [Conversão Lead em Matrícula] < [Base PA · Conversão Lead em Matrícula], "txt", "• A conversão de lead caiu para " & FORMAT ( [Conversão Lead em Matrícula], "0.0%" ) & " (era " & FORMAT ( [Base PA · Conversão Lead em Matrícula], "0.0%" ) & "): revisar o tempo do primeiro contato e a qualidade dos leads pagos." ) , ROW ( "p", 2, "ok", [CAC Google Ads] > [Base AA · CAC Google Ads], "txt", "• CAC do Google Ads em " & FORMAT ( [CAC Google Ads], "R$ #,0" ) & " (" & FORMAT ( DIVIDE ( [CAC Google Ads] - [Base AA · CAC Google Ads], [Base AA · CAC Google Ads] ), "+0%" ) & " vs ano anterior): revisar lances e palavras-chave de menor conversão." ) , ROW ( "p", 3, "ok", TRUE (), "txt", "• " & MAXX ( TOPN ( 1, FILTER ( VALUES ( dim_canal[canal] ), [Leads] > 300 ), [Conversão Lead em Matrícula], DESC ), dim_canal[canal] ) & " é o canal que mais converte: ampliar esse canal antes de aumentar a mídia paga." ) , ROW ( "p", 4, "ok", [Conversão do Site em Lead] < 0.08, "txt", "• O site converte " & FORMAT ( [Conversão do Site em Lead], "0.0%" ) & " das sessões em lead: testar a página de inscrição dos cursos mais visitados." ) ) VAR f = FILTER ( t, [ok] ) RETURN IF ( COUNTROWS ( f ) < 1, "• Indicadores dentro do esperado no período: manter o plano atual.", MAXX ( TOPN ( 1, TOPN ( 1, f, [p], ASC ), [p], DESC ), [txt] ) )
+		displayFolder: 10. Ações
+		lineageTag: 7b765c7e-e97e-5352-919f-5f74604b7972
+
+	/// Ação sugerida nº 2 da página captacao_midia, pela regra de maior prioridade que se aplica.
+	measure 'Ação captacao_midia 2' = VAR t = UNION ( ROW ( "p", 1, "ok", [Conversão Lead em Matrícula] < [Base PA · Conversão Lead em Matrícula], "txt", "• A conversão de lead caiu para " & FORMAT ( [Conversão Lead em Matrícula], "0.0%" ) & " (era " & FORMAT ( [Base PA · Conversão Lead em Matrícula], "0.0%" ) & "): revisar o tempo do primeiro contato e a qualidade dos leads pagos." ) , ROW ( "p", 2, "ok", [CAC Google Ads] > [Base AA · CAC Google Ads], "txt", "• CAC do Google Ads em " & FORMAT ( [CAC Google Ads], "R$ #,0" ) & " (" & FORMAT ( DIVIDE ( [CAC Google Ads] - [Base AA · CAC Google Ads], [Base AA · CAC Google Ads] ), "+0%" ) & " vs ano anterior): revisar lances e palavras-chave de menor conversão." ) , ROW ( "p", 3, "ok", TRUE (), "txt", "• " & MAXX ( TOPN ( 1, FILTER ( VALUES ( dim_canal[canal] ), [Leads] > 300 ), [Conversão Lead em Matrícula], DESC ), dim_canal[canal] ) & " é o canal que mais converte: ampliar esse canal antes de aumentar a mídia paga." ) , ROW ( "p", 4, "ok", [Conversão do Site em Lead] < 0.08, "txt", "• O site converte " & FORMAT ( [Conversão do Site em Lead], "0.0%" ) & " das sessões em lead: testar a página de inscrição dos cursos mais visitados." ) ) VAR f = FILTER ( t, [ok] ) RETURN IF ( COUNTROWS ( f ) < 2, BLANK (), MAXX ( TOPN ( 1, TOPN ( 2, f, [p], ASC ), [p], DESC ), [txt] ) )
+		displayFolder: 10. Ações
+		lineageTag: d7d0ba62-cd4b-5b6d-a1cf-539099500e21
+
+	/// Ação sugerida nº 3 da página captacao_midia, pela regra de maior prioridade que se aplica.
+	measure 'Ação captacao_midia 3' = VAR t = UNION ( ROW ( "p", 1, "ok", [Conversão Lead em Matrícula] < [Base PA · Conversão Lead em Matrícula], "txt", "• A conversão de lead caiu para " & FORMAT ( [Conversão Lead em Matrícula], "0.0%" ) & " (era " & FORMAT ( [Base PA · Conversão Lead em Matrícula], "0.0%" ) & "): revisar o tempo do primeiro contato e a qualidade dos leads pagos." ) , ROW ( "p", 2, "ok", [CAC Google Ads] > [Base AA · CAC Google Ads], "txt", "• CAC do Google Ads em " & FORMAT ( [CAC Google Ads], "R$ #,0" ) & " (" & FORMAT ( DIVIDE ( [CAC Google Ads] - [Base AA · CAC Google Ads], [Base AA · CAC Google Ads] ), "+0%" ) & " vs ano anterior): revisar lances e palavras-chave de menor conversão." ) , ROW ( "p", 3, "ok", TRUE (), "txt", "• " & MAXX ( TOPN ( 1, FILTER ( VALUES ( dim_canal[canal] ), [Leads] > 300 ), [Conversão Lead em Matrícula], DESC ), dim_canal[canal] ) & " é o canal que mais converte: ampliar esse canal antes de aumentar a mídia paga." ) , ROW ( "p", 4, "ok", [Conversão do Site em Lead] < 0.08, "txt", "• O site converte " & FORMAT ( [Conversão do Site em Lead], "0.0%" ) & " das sessões em lead: testar a página de inscrição dos cursos mais visitados." ) ) VAR f = FILTER ( t, [ok] ) RETURN IF ( COUNTROWS ( f ) < 3, BLANK (), MAXX ( TOPN ( 1, TOPN ( 3, f, [p], ASC ), [p], DESC ), [txt] ) )
+		displayFolder: 10. Ações
+		lineageTag: 9af13661-b736-51ef-829e-0b432ce6894a
+
+	column Coluna
+		dataType: string
+		lineageTag: 9295beb9-86eb-49a2-8955-dbe2edc8bf89
+		summarizeBy: none
+		sourceColumn: Coluna
+
+		annotation SummarizationSetBy = Automatic
 
 	partition _Medidas = m
 		mode: import

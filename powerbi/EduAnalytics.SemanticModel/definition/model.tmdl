@@ -6,10 +6,13 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-	annotation __PBI_TimeIntelligenceEnabled = 0
+annotation __PBI_TimeIntelligenceEnabled = 0
 
-	annotation PBI_QueryOrder = ["pGoldPath", "dim_calendario", "dim_canal", "dim_curso", "fct_ga4_sessoes_dia", "fct_ga4_usuarios_dia", "fct_leads", "fct_matriculas", "fct_mensalidades", "fct_metas", "fct_midia_dia", "fct_permanencia_mensal", "_Medidas"]
+annotation PBI_QueryOrder = ["pGoldPath", "dim_area", "dim_calendario", "dim_canal", "dim_curso", "fct_ga4_sessoes_dia", "fct_ga4_usuarios_dia", "fct_leads", "fct_matriculas", "fct_mensalidades", "fct_metas", "fct_midia_dia", "fct_permanencia_mensal", "d_Comparativo", "_Medidas"]
 
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_area
 ref table dim_calendario
 ref table dim_canal
 ref table dim_curso
@@ -21,4 +24,8 @@ ref table fct_mensalidades
 ref table fct_metas
 ref table fct_midia_dia
 ref table fct_permanencia_mensal
+ref table d_Comparativo
 ref table _Medidas
+
+ref cultureInfo pt-BR
+

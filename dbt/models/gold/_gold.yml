@@ -15,6 +15,12 @@ models:
       - name: curso_id
         data_tests: [unique, not_null]
 
+  - name: dim_area
+    description: Áreas de conhecimento (Direito, Gestão, Tecnologia, Educação). Filtra cursos e metas.
+    columns:
+      - name: area
+        data_tests: [unique, not_null]
+
   - name: dim_canal
     description: Canais de aquisição (Google Ads, Meta Ads, Orgânico, E-mail, Indicação, Checkout direto, Direto).
     columns:
@@ -44,6 +50,10 @@ models:
         description: Primeira mensalidade paga com mais de 30 dias de atraso, ou ainda em aberto 30 dias depois do vencimento.
       - name: fl_baixo_engajamento
         description: Menos de 60 minutos no ambiente virtual nas 4 primeiras semanas.
+      - name: sinal_risco
+        description: Combinação dos dois sinais de risco do 1º mês (nenhum, só atraso, só pouco acesso ao AVA, os dois).
+        data_tests:
+          - accepted_values: {values: ['Nenhum sinal', 'Pouco acesso ao AVA', 'Atraso na 1ª parcela', 'Os dois sinais']}
 
   - name: fct_leads
     description: Uma linha por lead, com as flags do funil (qualificado, oportunidade, matrícula) calculadas na Gold.
@@ -98,3 +108,7 @@ models:
     data_tests:
       - unique_combination:
           columns: [mes, area]
+    columns:
+      - name: area
+        data_tests:
+          - relationships: {to: ref('dim_area'), field: area}

@@ -15,8 +15,8 @@ table fct_ga4_usuarios_dia
 
 	column usuario_hash
 		dataType: int64
-		formatString: 0
 		isHidden
+		formatString: 0
 		lineageTag: 78c64160-1133-5fb5-befa-9eb9caea2f6b
 		summarizeBy: none
 		sourceColumn: usuario_hash

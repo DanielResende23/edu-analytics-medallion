@@ -31,8 +31,8 @@ table fct_matriculas
 
 	column data_matricula
 		dataType: dateTime
-		formatString: dd/MM/yyyy
 		isHidden
+		formatString: dd/MM/yyyy
 		lineageTag: 371e13b2-a36c-58a8-ae32-03d2d618aa1a
 		summarizeBy: none
 		sourceColumn: data_matricula
@@ -236,6 +236,26 @@ table fct_matriculas
 		lineageTag: 7aacab6d-e84d-5e3e-8c7b-4661106c871f
 		summarizeBy: none
 		sourceColumn: fl_baixo_engajamento
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Combinação dos dois sinais de risco do 1º mês (nenhum, só atraso, só pouco acesso ao AVA, os dois).
+	column sinal_risco
+		dataType: string
+		lineageTag: ec4a3b2c-e307-58b6-a5ec-194b3e663d6b
+		summarizeBy: none
+		sourceColumn: sinal_risco
+		sortByColumn: ordem_sinal_risco
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem_sinal_risco
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d0403c47-1a45-5434-9f72-eb8713ee1763
+		summarizeBy: none
+		sourceColumn: ordem_sinal_risco
 
 		annotation SummarizationSetBy = Automatic
 

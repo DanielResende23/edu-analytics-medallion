@@ -35,7 +35,7 @@ Cada item tem chave, critério de aceite e definição de pronto. Branch e commi
 
 | Chave | História | Critério de aceite | Status |
 |---|---|---|---|
-| EDU-17 | Como engenharia, quero o pipeline diário no Airflow | DAG com retry, backfill por `ds` e target por Variable; `airflow dags test` verde no CI | Em validação (CI configurado; aguarda o primeiro push) |
+| EDU-17 | Como engenharia, quero o pipeline diário no Airflow | DAG com retry, backfill por `ds` e target por Variable; `airflow dags test` verde no CI | Pronto |
 | EDU-18 | Como BI, quero o modelo semântico versionado em PBIP/TMDL | Modelo gerado a partir do schema da Gold; 31 medidas com descrição e formato | Pronto |
 | EDU-19 | Como diretoria, quero 3 páginas: visão geral, permanência, captação | Relatório PBIR abrindo no Power BI Desktop com dados da Gold | Em validação (TMDL validado; falta abrir no Desktop) |
 

@@ -48,8 +48,8 @@ table fct_mensalidades
 
 	column data_vencimento
 		dataType: dateTime
-		formatString: dd/MM/yyyy
 		isHidden
+		formatString: dd/MM/yyyy
 		lineageTag: 247be75c-c3db-5eca-a51b-13e9d46f1428
 		summarizeBy: none
 		sourceColumn: data_vencimento

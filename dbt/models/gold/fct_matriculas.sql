@@ -72,7 +72,20 @@ select
     coalesce(pp.dias_atraso > 30, false)                     as fl_atraso_1a_parcela,
     coalesce(a.minutos_ava_4_semanas, 0)                     as minutos_ava_4_semanas,
     coalesce(a.atividades_4_semanas, 0)                      as atividades_4_semanas,
-    coalesce(a.minutos_ava_4_semanas, 0) < 60                as fl_baixo_engajamento
+    coalesce(a.minutos_ava_4_semanas, 0) < 60                as fl_baixo_engajamento,
+    -- combinação dos dois sinais de risco do 1º mês (para segmentar a evasão)
+    case
+        when coalesce(pp.dias_atraso > 30, false) and coalesce(a.minutos_ava_4_semanas, 0) < 60 then 'Os dois sinais'
+        when coalesce(pp.dias_atraso > 30, false) then 'Atraso na 1ª parcela'
+        when coalesce(a.minutos_ava_4_semanas, 0) < 60 then 'Pouco acesso ao AVA'
+        else 'Nenhum sinal'
+    end                                                      as sinal_risco,
+    case
+        when coalesce(pp.dias_atraso > 30, false) and coalesce(a.minutos_ava_4_semanas, 0) < 60 then 4
+        when coalesce(pp.dias_atraso > 30, false) then 3
+        when coalesce(a.minutos_ava_4_semanas, 0) < 60 then 2
+        else 1
+    end                                                      as ordem_sinal_risco
 from mat as m
 inner join status as s on m.cod_status = s.cod_status
 inner join {{ ref('slv_erp_cursos') }} as c on m.curso_id = c.curso_id

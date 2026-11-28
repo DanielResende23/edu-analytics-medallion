@@ -1,0 +1,58 @@
+/// Linhas da matriz de comparativos por página (grupo), com o formato e se maior ou menor é melhor.
+table d_Comparativo
+	lineageTag: fde607f8-58ad-50b3-8388-f09476302ad5
+
+	column grupo
+		dataType: string
+		lineageTag: 0b164070-1124-5923-bd26-d650461e395d
+		summarizeBy: none
+		sourceColumn: grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		isHidden
+		lineageTag: 989c95e0-4aa4-5040-a969-0a53e5f33f26
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column indicador
+		dataType: string
+		lineageTag: 2fad099d-0588-50e0-a1bf-df2b8e03565c
+		summarizeBy: none
+		sourceColumn: indicador
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column formato
+		dataType: string
+		isHidden
+		lineageTag: a48d403c-99bf-58d4-98ab-a898a2806977
+		summarizeBy: none
+		sourceColumn: formato
+
+		annotation SummarizationSetBy = Automatic
+
+	column melhor
+		dataType: int64
+		isHidden
+		lineageTag: be288523-aecc-5386-bcd4-0c0ede4437cc
+		summarizeBy: none
+		sourceColumn: melhor
+
+		annotation SummarizationSetBy = Automatic
+
+	partition d_Comparativo = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [grupo = text, ordem = Int64.Type, indicador = text, formato = text, melhor = Int64.Type], {{"Visão geral", 1, "Matrículas", "int", 1}, {"Visão geral", 2, "Mensalidade média", "brl", 1}, {"Visão geral", 3, "Leads", "int", 1}, {"Visão geral", 7, "Conversão lead em matrícula", "pct", 1}, {"Visão geral", 11, "Faturado", "brl", 1}, {"Visão geral", 12, "% Inadimplência", "pct", -1}, {"Captação", 3, "Leads", "int", 1}, {"Captação", 4, "Leads qualificados", "int", 1}, {"Captação", 5, "Oportunidades", "int", 1}, {"Captação", 6, "Matrículas do funil", "int", 1}, {"Captação", 7, "Conversão lead em matrícula", "pct", 1}, {"Captação", 8, "Investimento em mídia", "brl", 0}, {"Captação", 9, "CAC Google Ads", "brl", -1}, {"Captação", 10, "Sessões", "int", 1}})
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table
+

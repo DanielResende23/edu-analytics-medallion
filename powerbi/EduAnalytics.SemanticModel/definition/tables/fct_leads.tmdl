@@ -13,8 +13,8 @@ table fct_leads
 
 	column data_entrada
 		dataType: dateTime
-		formatString: dd/MM/yyyy
 		isHidden
+		formatString: dd/MM/yyyy
 		lineageTag: 61bbbe2e-2115-59b9-b4d0-38830f6f8fda
 		summarizeBy: none
 		sourceColumn: data_entrada
@@ -107,8 +107,8 @@ table fct_leads
 
 	column data_matricula
 		dataType: dateTime
-		formatString: dd/MM/yyyy
 		isHidden
+		formatString: dd/MM/yyyy
 		lineageTag: fe7ff40f-5627-5363-a284-71d860d9071b
 		summarizeBy: none
 		sourceColumn: data_matricula

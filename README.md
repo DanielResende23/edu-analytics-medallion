@@ -131,10 +131,13 @@ publicacao: exportar_gold_powerbi, docs_dbt
 ## Power BI (PBIP / TMDL)
 
 - Modelo em **TMDL** e relatório em **PBIR**, gerados por [`scripts/build_pbip.py`](scripts/build_pbip.py) a partir do schema real da Gold: nenhuma coluna referenciada que não exista.
-- **31 medidas** em 5 pastas (Captação, Matrículas, Permanência, Financeiro, Mídia e site), todas com descrição e formato. Comparativos de mês e ano anterior, % de atingimento da meta, CAC, retenção.
+- **128 medidas** em 10 pastas, todas com descrição: indicadores de negócio, comparativos, comparação de cada KPI, narrativa, resumo e ações.
+- **Cada número diz se é bom ou ruim:** embaixo de cada KPI, a variação contra o período anterior ou o ano anterior, com seta, em verde quando melhora e vermelho quando piora (a cor se inverte em evasão, atraso e inadimplência).
+- **Resumo interativo e ações sugeridas:** um parágrafo que muda com os filtros ("No período, a escola fez 814 matrículas, 87% da meta...") e até 3 ações por página escolhidas por regra ("Rever o boleto com 1ª parcela em 30 dias: 49% de atraso").
+- **Storytelling:** cada página responde perguntas de negócio ("Quais sinais aparecem antes da evasão?"), e o título de cada visual é uma medida que escreve o achado. Fundos desenhados por script, visuais transparentes por cima.
 - **17 relacionamentos** muitos-para-um, filtro em uma direção, calendário marcado como tabela de datas.
 - lineageTags determinísticos: rodar o gerador de novo não gera diff no Git.
-- 3 páginas: Visão geral, Permanência e evasão, Captação e mídia. Como abrir em [powerbi/README.md](powerbi/README.md).
+- 3 páginas: Visão geral, Permanência e evasão, Captação e mídia. Como abrir e como o layout funciona em [powerbi/README.md](powerbi/README.md).
 
 ## Como trabalho
 

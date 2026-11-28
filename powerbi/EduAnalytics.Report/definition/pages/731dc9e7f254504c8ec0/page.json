@@ -1,8 +1,100 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
   "name": "731dc9e7f254504c8ec0",
-  "displayName": "Permanência e evasão",
-  "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280
+  "displayName": "permanência e evasão",
+  "displayOption": "FitToWidth",
+  "height": 2106,
+  "width": 1920,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F6'"
+                  }
+                }
+              }
+            }
+          },
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'bg_permanencia.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "bg_permanencia.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F4F6'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "6b1c6b62502f5968a0d5",
+      "target": "195f680f69905d5b9627",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b1c6b62502f5968a0d5",
+      "target": "2ae600d1e2865d21b98b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b1c6b62502f5968a0d5",
+      "target": "c1ffe20271bd520aadb6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b1c6b62502f5968a0d5",
+      "target": "80b8d71befe351918604",
+      "type": "NoFilter"
+    }
+  ]
 }

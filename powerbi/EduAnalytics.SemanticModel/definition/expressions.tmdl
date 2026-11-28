@@ -1,6 +1,7 @@
 /// Pasta com os Parquet da Gold (scripts/export_gold.py). Para ler do BigQuery, troque as partições
 /// por GoogleBigQuery.Database (ver powerbi/README.md).
-expression pGoldPath = "C:\edu-analytics-medallion\powerbi\data\\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression pGoldPath = "C:\edu-analytics-medallion\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 235a49b9-43dc-527d-8fc1-ce32ef5ddf0b
 
 	annotation PBI_ResultType = Text
+

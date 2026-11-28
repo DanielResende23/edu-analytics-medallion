@@ -65,3 +65,12 @@ relationship 07cc5198-4788-561c-9308-07be4cc9f794
 relationship eb2ed408-9233-52e6-98f6-405ef6860795
 	fromColumn: fct_metas.mes
 	toColumn: dim_calendario.data
+
+relationship e664a970-ed09-5042-a0a9-831903fb9c61
+	fromColumn: fct_metas.area
+	toColumn: dim_area.area
+
+relationship 9299930a-53d1-519c-90aa-bc5f5e5d79a5
+	fromColumn: dim_curso.area
+	toColumn: dim_area.area
+

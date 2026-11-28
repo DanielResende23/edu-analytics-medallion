@@ -4,8 +4,8 @@ table fct_metas
 
 	column mes
 		dataType: dateTime
-		formatString: dd/MM/yyyy
 		isHidden
+		formatString: dd/MM/yyyy
 		lineageTag: b98a0150-14dd-50b1-babc-fd3e3e3658a7
 		summarizeBy: none
 		sourceColumn: mes
