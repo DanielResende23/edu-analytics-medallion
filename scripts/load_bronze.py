@@ -14,6 +14,7 @@ Uso: uv run python scripts/load_bronze.py --batch-date 2026-10-31
 from __future__ import annotations
 
 import argparse
+import os
 from datetime import date
 from pathlib import Path
 
@@ -92,9 +93,15 @@ def load_bigquery(batch_date: date, project: str, location: str = "US") -> dict[
     counts: dict[str, int] = {}
     sources = {t: (rel, d, bigquery.SourceFormat.CSV) for t, (rel, d) in CSV_SOURCES.items()}
     sources["ga4_events"] = ("ga4/events", None, bigquery.SourceFormat.PARQUET)
+    sandbox = os.environ.get("EDU_BQ_SANDBOX") == "1"
     for table, (rel, delim, fmt) in sources.items():
         tmp = f"{project}.bronze._tmp_{table}"
         cfg = bigquery.LoadJobConfig(source_format=fmt, write_disposition="WRITE_TRUNCATE")
+        if fmt == bigquery.SourceFormat.PARQUET:
+            # sem isso o BigQuery cria event_params.list.element e o UNNEST do export real não funciona
+            opts = bigquery.ParquetOptions()
+            opts.enable_list_inference = True
+            cfg.parquet_options = opts  # atribuir pronto: o getter devolve uma cópia
         files = sorted((LANDING / rel).glob("**/*.parquet")) if fmt == bigquery.SourceFormat.PARQUET else [LANDING / rel]
         if fmt == bigquery.SourceFormat.CSV:
             cfg.field_delimiter, cfg.skip_leading_rows, cfg.autodetect = delim, 1, False
@@ -107,6 +114,17 @@ def load_bigquery(batch_date: date, project: str, location: str = "US") -> dict[
             with open(path, "rb") as f:
                 client.load_table_from_file(f, tmp, job_config=cfg).result()
         target = f"{project}.bronze.{table}"
+        if sandbox:
+            # Sandbox do BigQuery não aceita DML (DELETE/INSERT): recria a tabela com o lote (DDL é permitido).
+            # Continua idempotente; só não guarda o histórico de lotes.
+            client.query(f"""
+                CREATE OR REPLACE TABLE `{target}` AS
+                SELECT *, DATE '{batch_date}' AS _batch_date, '{rel}' AS _source_file, CURRENT_TIMESTAMP() AS _ingested_at
+                FROM `{tmp}`;
+                DROP TABLE `{tmp}`;
+            """).result()
+            counts[table] = list(client.query(f"SELECT COUNT(*) FROM `{target}`").result())[0][0]
+            continue
         client.query(f"""
             CREATE TABLE IF NOT EXISTS `{target}` AS
             SELECT *, DATE '{batch_date}' AS _batch_date, '{rel}' AS _source_file, CURRENT_TIMESTAMP() AS _ingested_at

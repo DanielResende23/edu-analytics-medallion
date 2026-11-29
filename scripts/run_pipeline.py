@@ -35,7 +35,9 @@ def main() -> int:
         cmd = render(by_id[task_id], args.batch_date, args.target)
         print(f"\n=== [{by_id[task_id].group}] {task_id}: {cmd}", flush=True)
         t0 = time.perf_counter()
-        result = subprocess.run(["uv", "run", *cmd.split()], cwd=ROOT, env=env)
+        # no BigQuery, todo `uv run` leva o grupo bigquery (sem ele o uv remove o dbt-bigquery do ambiente)
+        group = ["--group", "bigquery"] if args.target == "bigquery" else []
+        result = subprocess.run(["uv", "run", *group, *cmd.split()], cwd=ROOT, env=env)
         print(f"=== {task_id}: {'OK' if result.returncode == 0 else 'FALHOU'} em {time.perf_counter() - t0:.1f} s", flush=True)
         if result.returncode != 0:
             return result.returncode

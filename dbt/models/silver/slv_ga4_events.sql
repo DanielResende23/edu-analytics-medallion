@@ -1,8 +1,8 @@
 -- Eventos do GA4 achatados. Descarta as cópias gravadas pela sincronização (event_date nulo).
 -- A sessão é user_pseudo_id + ga_session_id: o ga_session_id sozinho se repete entre usuários.
 {{ config(
-    partition_by={'field': 'data_evento', 'data_type': 'date'} if target.type == 'bigquery' else none,
-    cluster_by=['event_name'] if target.type == 'bigquery' else none
+    partition_by={'field': 'data_evento', 'data_type': 'date'} if target.type == 'bigquery' and env_var('EDU_BQ_SANDBOX', '0') != '1' else none,
+    cluster_by=['event_name'] if target.type == 'bigquery' and env_var('EDU_BQ_SANDBOX', '0') != '1' else none
 ) }}
 
 with src as (

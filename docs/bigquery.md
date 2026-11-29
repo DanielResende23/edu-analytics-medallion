@@ -1,15 +1,16 @@
 # Rodando no BigQuery
 
-O projeto roda no DuckDB por padrão. Para o BigQuery (o sandbox gratuito basta):
+O projeto roda no DuckDB por padrão. O pipeline inteiro já rodou no BigQuery Sandbox gratuito, com todos os testes passando e os mesmos números do DuckDB (86.231 leads, 3.985 matrículas, 227.199 sessões). Para rodar:
 
 ```bash
 uv sync --group bigquery
 gcloud auth application-default login
 export GCP_PROJECT=<seu-projeto>          # no PowerShell: $env:GCP_PROJECT = "<seu-projeto>"
 export GCP_LOCATION=US
+export EDU_BQ_SANDBOX=1                 # só no Sandbox gratuito (sem faturamento)
 
 uv run python scripts/generate_landing_data.py
-uv run python scripts/run_pipeline.py --batch-date 2026-10-31 --target bigquery
+uv run --group bigquery python scripts/run_pipeline.py --batch-date 2026-10-31 --target bigquery
 ```
 
 O que acontece:
@@ -39,3 +40,22 @@ O que acontece:
 O job `bigquery-sql` do CI cria uma credencial fictícia (só para o dbt compilar, sem conectar), roda `dbt compile --target bigquery` e analisa cada SQL compilado com o parser do dialeto BigQuery do sqlglot. Resultado atual: 79 de 79 arquivos válidos.
 
 Isso garante sintaxe, não execução. Restrições semânticas do BigQuery (LEFT JOIN só com igualdade, QUALIFY com WHERE) estão no CLAUDE.md e foram revisadas à mão.
+
+## Sandbox gratuito
+
+O Sandbox não pede cartão, mas tem limites. Com `EDU_BQ_SANDBOX=1` o projeto se adapta:
+
+| Limite do Sandbox | Como o projeto trata |
+|---|---|
+| Sem DML (`DELETE`, `INSERT`) | A carga recria a tabela do lote com `CREATE OR REPLACE TABLE ... AS SELECT`. Com faturamento, volta a substituir só o lote do dia. |
+| Tabelas e partições expiram em 60 dias | Os modelos do GA4 ficam sem partição (as partições de 2025 expirariam na hora). O cluster também sai, porque depende da partição. |
+
+## O que só apareceu no BigQuery de verdade
+
+A compilação com sqlglot passou, mas a execução real achou três pontos, já corrigidos:
+
+1. `CAST(x AS DECIMAL(18, 2))`: o BigQuery não aceita tipo parametrizado em `CAST`. Trocado por `numeric`.
+2. Teste singular com `WHERE` numa consulta sem `FROM`: reescrito com CTEs e `FROM`.
+3. Parquet com listas (`event_params`): a carga liga `enable_list_inference` para o array chegar como `ARRAY<STRUCT>` e não como `STRUCT<list>`.
+
+Lição: validação de sintaxe pega muito, mas não substitui rodar no motor de destino.

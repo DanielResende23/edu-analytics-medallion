@@ -140,7 +140,11 @@ publicacao: exportar_gold_powerbi, docs_dbt
 
 ## BigQuery
 
+**O pipeline inteiro rodou no BigQuery** (Sandbox gratuito): Bronze carregada com 1,3 milhão de eventos do GA4, Silver e Gold criadas pelo dbt e todos os testes passando, com os mesmos números do DuckDB (86.231 leads, 3.985 matrículas, 227.199 sessões, 71,2% de evasão com os dois sinais de risco).
+
 - `dbt build --target bigquery` cria os datasets `silver` e `gold` no projeto do `GCP_PROJECT`; a Bronze carrega com `load_bronze.py --target bigquery`.
+- **Sandbox:** com `EDU_BQ_SANDBOX=1`, a carga recria a tabela do lote com `CREATE OR REPLACE TABLE` (o Sandbox não aceita DML) e os modelos do GA4 ficam sem partição (o Sandbox expira partições com mais de 60 dias). Num projeto com faturamento, a carga volta a substituir só o lote e as tabelas voltam a ser particionadas.
+- Três ajustes que só o BigQuery real mostrou: Parquet carregado com inferência de listas (senão `event_params` vira `list.element` e o `UNNEST` falha), `CAST` sem precisão (`numeric`, não `decimal(18,2)`) e `WHERE` sempre com `FROM`.
 - O GA4 é lido como no export real: `event_params` é `ARRAY<STRUCT>` e cada parâmetro sai com `UNNEST`.
 - `slv_ga4_events` e `fct_ga4_sessoes_dia` são particionadas por data e clusterizadas, para cobrar só os bytes do período consultado.
 - O CI compila o projeto inteiro para o BigQuery e valida a sintaxe dos 79 SQL no dialeto BigQuery, sem precisar de conta. Detalhes em [docs/bigquery.md](docs/bigquery.md).
@@ -177,7 +181,7 @@ uv run python scripts/make_charts.py                   # gráficos do README
 uv run pytest -q
 ```
 
-No BigQuery: `uv sync --group bigquery`, `gcloud auth application-default login`, `GCP_PROJECT=<seu-projeto>` e `--target bigquery`.
+No BigQuery: `uv sync --group bigquery`, `gcloud auth application-default login`, `GCP_PROJECT=<seu-projeto>`, `EDU_BQ_SANDBOX=1` se for o Sandbox gratuito, e `uv run --group bigquery python scripts/run_pipeline.py --target bigquery`.
 
 ## Estrutura
 
@@ -195,7 +199,7 @@ docs/                decisões (ADR), backlog, BigQuery, imagens
 ## Limitações
 
 - Os dados são sintéticos; os padrões (sinais de risco, efeito do boleto) foram colocados no gerador para a análise ter o que encontrar.
-- O BigQuery é validado por compilação e sintaxe no CI, não por execução numa conta real.
+- No BigQuery o projeto rodou no Sandbox gratuito; o CI continua validando o SQL do BigQuery por compilação e sintaxe, sem conta (a execução real é manual).
 - O Airflow não roda nativamente no Windows; localmente o runner executa as mesmas etapas, e o DAG é testado no CI (Linux).
 - Inspirado num projeto real, mas a estrutura das fontes foi simplificada.
 

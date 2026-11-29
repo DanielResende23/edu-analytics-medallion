@@ -1,8 +1,8 @@
 -- GA4 no grão que o relatório usa: dia x canal x dispositivo x região, com o funil do site.
 -- Eventos brutos não vão para o Power BI (ADR 0004).
 {{ config(
-    partition_by={'field': 'data', 'data_type': 'date'} if target.type == 'bigquery' else none,
-    cluster_by=['canal'] if target.type == 'bigquery' else none
+    partition_by={'field': 'data', 'data_type': 'date'} if target.type == 'bigquery' and env_var('EDU_BQ_SANDBOX', '0') != '1' else none,
+    cluster_by=['canal'] if target.type == 'bigquery' and env_var('EDU_BQ_SANDBOX', '0') != '1' else none
 ) }}
 
 with sessao as (

@@ -9,5 +9,5 @@ select
     trim(StageName)                            as etapa,
     trim(StageName) = 'Fechada ganha'          as fl_ganha,
     upper(trim(Curso__c))                      as curso_id,
-    cast(Amount as decimal(18, 2))             as valor_mensal_proposto
+    cast(Amount as numeric)                    as valor_mensal_proposto  -- sem precisão no CAST: o BigQuery não aceita
 from src
