@@ -8,6 +8,15 @@ O mesmo código dbt roda no **DuckDB** (local e CI) e no **BigQuery**: as difere
 
 Faz parte da série *Além do Dashboard*. O cenário é inspirado num projeto real de BI que entreguei para uma escola de pós-graduação online. Nomes, dados e números aqui são **fictícios**, gerados por script com seed fixa.
 
+| Em números | |
+|---|---|
+| Fontes | 7 sistemas, 11 tabelas na Bronze, 1,6 milhão de linhas por lote (1,34 milhão de eventos do GA4) |
+| Camadas | 13 modelos Silver + 2 mapas versionados, 4 dimensões e 8 fatos na Gold |
+| Qualidade | 55 testes dbt (5 de reconciliação entre camadas) e freshness da Bronze |
+| Execução | DuckDB: pipeline completo em ~1 min. BigQuery: 7 etapas em ~7 min, com os mesmos números |
+| Power BI | 128 medidas documentadas, 3 páginas, PBIP/TMDL no Git |
+| Orquestração | DAG do Airflow com 7 tarefas, testado no CI a cada push |
+
 ---
 
 ## Problema de negócio
@@ -27,6 +36,34 @@ No caminho, o dado traz os problemas de sempre, todos reproduzidos aqui:
 - **UTM sem padrão.** 19 grafias (`facebook`, `fb`, `m.facebook.com`, `ig`...) para 5 canais.
 - **Duas datas no funil.** O lead tem data de criação e data de reentrada; usar uma em cada etapa quebra a conversão.
 - **Registro inválido no ERP.** Curso inexistente, data `31/02/2026`, mensalidade vazia.
+
+### Fontes
+
+| Fonte | Tabelas na Bronze | Linhas por lote | Formato | O que traz | Problema que o dado traz |
+|---|---|---|---|---|---|
+| CRM | `crm_leads`, `crm_opportunities` | 86.231 e 11.391 | CSV | leads, reentradas, status, oportunidades | duas datas (criação e reentrada), UTM sem padrão |
+| ERP acadêmico | `erp_candidatos`, `erp_matriculas`, `erp_candidato_cupom`, `erp_cursos` | 4.141, 4.149, 1.513 e 12 | CSV | candidatos, matrículas, status, cupons, cursos | mais de um cupom por candidato, 8 registros inválidos |
+| Financeiro | `fin_mensalidades` | 28.172 | CSV | títulos, vencimento, pagamento | datas e valores em texto no formato brasileiro |
+| AVA | `ava_atividade_semanal` | 41.145 | CSV | minutos e atividades por aluno e semana | aluno sem atividade não aparece |
+| GA4 | `ga4_events` | 1.338.541 | Parquet | eventos no formato do export do BigQuery (`event_params` aninhado) | 455 mil cópias com `event_date` nulo |
+| Google Ads | `ads_google_campaign_daily` | 7.359 | CSV | investimento, cliques e conversões por campanha e dia | conversão da plataforma maior que os leads do CRM |
+| Metas | `metas_comerciais` | 96 | CSV | meta mensal de matrículas e receita por área | planilha manual |
+
+### Regras de negócio
+
+As regras ficam na Gold, escritas uma vez, e o Power BI só agrega. Estas são as definições oficiais:
+
+| Indicador | Regra | Onde |
+|---|---|---|
+| Matrícula (venda líquida) | Matrícula válida, sem devolução (desistência em até 7 dias) e com mensalidade maior que zero; um cupom por candidato | `fct_matriculas.fl_venda_liquida` |
+| Safra | Período letivo da matrícula (jan–jun = `aaaa.1`, jul–dez = `aaaa.2`) | `fct_matriculas.safra` |
+| Evasão | Cancelamento ou trancamento sem retorno até a data de corte; evasão em 6 meses usa só safras com 6 meses de observação | `fct_matriculas.fl_evasao`, `meses_ate_evasao` |
+| Sinal de atraso | 1ª mensalidade paga com mais de 30 dias de atraso, ou em aberto 30 dias depois do vencimento | `fl_atraso_1a_parcela` |
+| Sinal de pouco acesso | Menos de 60 minutos no AVA nas 4 primeiras semanas | `fl_baixo_engajamento` |
+| Funil | Lead → qualificado → oportunidade → matrícula, todas as etapas na data de entrada do lead (última reentrada) | `fct_leads` |
+| Inadimplência | Título vencido há mais de 30 dias e não pago na data de corte | `fct_mensalidades.fl_inadimplente` |
+| CAC | Investimento no Google Ads ÷ matrículas do ERP vindas do canal (não as conversões que a plataforma reporta) | medida `CAC Google Ads` |
+| Retenção | Aluno ativo em cada mês desde o ingresso, por safra | `fct_permanencia_mensal` |
 
 ## Resultados
 
@@ -80,7 +117,7 @@ flowchart LR
         silver[(silver<br/>tipado, limpo, deduplicado<br/>quarentena)]
         gold[(gold<br/>star schema<br/>regras de negócio)]
     end
-    pbi[[Power BI<br/>PBIP / TMDL<br/>31 medidas]]
+    pbi[[Power BI<br/>PBIP / TMDL<br/>128 medidas]]
     fontes --> landing -->|load_bronze.py<br/>idempotente| bronze -->|dbt| silver -->|dbt| gold --> pbi
     af{{Airflow<br/>edu_medallion_diario<br/>seg–sex 07:00}} -.-> landing & bronze & silver & gold
 ```
@@ -89,7 +126,7 @@ flowchart LR
 |---|---|---|---|
 | Bronze | schema / dataset `bronze` | 11 tabelas como chegaram, colunas de texto, GA4 aninhado, `_batch_date`, `_source_file`, `_ingested_at` | Só append por lote; rodar o mesmo lote de novo substitui só ele |
 | Silver | `silver` | 13 modelos (tipagem, padronização, deduplicação, quarentena) + 2 mapas versionados (canal, status) | Último lote; reprovado vai para a quarentena com o motivo |
-| Gold | `gold` | 3 dimensões e 8 fatos | Regra de negócio aqui, nunca no relatório; teste que falha barra o que vem depois |
+| Gold | `gold` | 4 dimensões e 8 fatos | Regra de negócio aqui, nunca no relatório; teste que falha barra o que vem depois |
 
 ### Modelo dimensional (Gold)
 
@@ -102,7 +139,7 @@ flowchart LR
 | `fct_ga4_sessoes_dia` | dia × canal × dispositivo × região | sessões e funil do site; particionada por data no BigQuery |
 | `fct_ga4_usuarios_dia` | dia × usuário (hash inteiro) | contagem distinta barata no Power BI |
 | `fct_midia_dia`, `fct_metas` | dia × campanha; mês × área | investimento e metas |
-| `dim_calendario`, `dim_curso`, `dim_canal` | | período letivo (aaaa.1 / aaaa.2) no calendário |
+| `dim_calendario`, `dim_curso`, `dim_canal`, `dim_area` | | período letivo (aaaa.1 / aaaa.2) no calendário; área filtra cursos e metas |
 
 ## Decisões de engenharia
 
@@ -141,6 +178,31 @@ publicacao: exportar_gold_powerbi, docs_dbt
 ## BigQuery
 
 **O pipeline inteiro rodou no BigQuery** (Sandbox gratuito): Bronze carregada com 1,3 milhão de eventos do GA4, Silver e Gold criadas pelo dbt e todos os testes passando, com os mesmos números do DuckDB (86.231 leads, 3.985 matrículas, 227.199 sessões, 71,2% de evasão com os dois sinais de risco).
+
+Execução limpa, do zero, pelo mesmo runner do DAG (`run_pipeline.py --target bigquery`):
+
+| Etapa | Tempo | Resultado |
+|---|---|---|
+| `checar_landing` | 1 s | 11 arquivos do lote encontrados |
+| `carregar_bronze` | 182 s | 11 tabelas no dataset `bronze` |
+| `freshness_bronze` | 58 s | lote dentro do prazo |
+| `silver` | 69 s | 42 testes ok e 1 aviso esperado (8 matrículas em quarentena) |
+| `gold` | 61 s | 43 de 43 testes ok |
+| `exportar_gold_powerbi` | 1 s | nada a exportar: no BigQuery o Power BI lê o dataset `gold` direto |
+| `docs_dbt` | 35 s | documentação e linhagem geradas |
+| **Total** | **~7 min** | |
+
+**Os três datasets no projeto, um por camada** (no Sandbox, as tabelas expiram em 60 dias):
+
+![Datasets bronze, silver e gold no BigQuery](docs/img/07-bq-datasets.png)
+
+**GA4 na Bronze como no export real:** `event_params` é `RECORD REPEATED` (`key` e `value` com `string_value` e `int_value`), lido na Silver com `UNNEST`. Os metadados de carga (`_batch_date`, `_source_file`, `_ingested_at`) ficam no fim da tabela.
+
+![Schema da tabela bronze.ga4_events](docs/img/08-bq-ga4-schema.png)
+
+**Conferência dos números direto no BigQuery:** os mesmos do DuckDB, lendo 200 KB.
+
+![Consulta de conferência no BigQuery](docs/img/09-bq-consulta.png)
 
 - `dbt build --target bigquery` cria os datasets `silver` e `gold` no projeto do `GCP_PROJECT`; a Bronze carrega com `load_bronze.py --target bigquery`.
 - **Sandbox:** com `EDU_BQ_SANDBOX=1`, a carga recria a tabela do lote com `CREATE OR REPLACE TABLE` (o Sandbox não aceita DML) e os modelos do GA4 ficam sem partição (o Sandbox expira partições com mais de 60 dias). Num projeto com faturamento, a carga volta a substituir só o lote e as tabelas voltam a ser particionadas.
