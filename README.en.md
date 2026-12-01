@@ -144,7 +144,7 @@ flowchart LR
 - **Airflow DAG** `edu_medallion_diario`: 7 tasks in 4 groups, retries with backoff, backfill by `ds`, target via Variable. Steps are defined once in `pipeline/steps.py` and shared by the DAG and the local runner. CI loads the DAG and runs `airflow dags test`.
 - **BigQuery**: the whole pipeline ran on BigQuery (free Sandbox) with every test passing and the same numbers as DuckDB. `event_params` read with `UNNEST`, large tables partitioned by date and clustered (unpartitioned in the Sandbox, which expires partitions older than 60 days). CI also compiles the project for BigQuery and validates all 79 SQL files with the BigQuery dialect parser ([docs/bigquery.md](docs/bigquery.md)).
 - **Power BI**: TMDL model and PBIR report generated from the real Gold schema; 31 documented measures in 5 folders, 17 many-to-one relationships, deterministic lineage tags ([powerbi/README.md](powerbi/README.md)).
-- **How I work**: Jira-style backlog ([docs/backlog.md](docs/backlog.md)), commits keyed by item, built with **Claude Code** under the rules in [CLAUDE.md](CLAUDE.md).
+- **How I work**: Jira-style backlog ([docs/backlog.md](docs/backlog.md)), commits keyed by item; an AI assistant helped in some parts (boilerplate, docs and review), while architecture, modeling, tests and decisions are mine.
 
 ### BigQuery run
 

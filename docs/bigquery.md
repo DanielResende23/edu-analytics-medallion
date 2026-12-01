@@ -39,7 +39,7 @@ O que acontece:
 
 O job `bigquery-sql` do CI cria uma credencial fictícia (só para o dbt compilar, sem conectar), roda `dbt compile --target bigquery` e analisa cada SQL compilado com o parser do dialeto BigQuery do sqlglot. Resultado atual: 79 de 79 arquivos válidos.
 
-Isso garante sintaxe, não execução. Restrições semânticas do BigQuery (LEFT JOIN só com igualdade, QUALIFY com WHERE) estão no CLAUDE.md e foram revisadas à mão.
+Isso garante sintaxe, não execução. Restrições semânticas do BigQuery (LEFT JOIN só com igualdade, QUALIFY com WHERE) estão nas regras do projeto e foram revisadas à mão.
 
 ## Sandbox gratuito
 

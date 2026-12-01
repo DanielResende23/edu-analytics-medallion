@@ -226,7 +226,7 @@ Execução limpa, do zero, pelo mesmo runner do DAG (`run_pipeline.py --target b
 
 - **Git:** branch por item do backlog e commit com a chave (`EDU-12: um cupom por candidato`).
 - **Backlog no formato Jira:** épicos, histórias com critério de aceite e definição de pronto em [docs/backlog.md](docs/backlog.md).
-- **IA no desenvolvimento:** o projeto foi construído com **Claude Code**. O [CLAUDE.md](CLAUDE.md) traz as regras que o agente segue (camadas, testes antes de publicar, dialeto em macro, nada de regra de negócio em DAX). A revisão, os testes e as decisões são minhas.
+- **IA no desenvolvimento:** usei um assistente de IA em algumas partes (código repetitivo, documentação e revisão), sempre dentro das regras do projeto: camadas, testes antes de publicar, dialeto em macro, nada de regra de negócio em DAX. Arquitetura, modelagem, revisão, testes e decisões são minhas.
 
 ## Como reproduzir
 

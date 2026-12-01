@@ -27,3 +27,5 @@ logs/
 .env
 *.json.key
 sa*.json
+
+CLAUDE.md
